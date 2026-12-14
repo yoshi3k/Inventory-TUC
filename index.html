@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TUC Inventory">
 <meta name="theme-color" content="#0f0f0f">
-<title>TUC Inventory v1.6</title>
+<title>TUC Inventory v1.7</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="manifest" href="data:application/json;charset=utf-8,%7B%22name%22%3A%22TUC%20Inventory%22%2C%22short_name%22%3A%22Inventory%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f0f0f%22%2C%22theme_color%22%3A%22%230f0f0f%22%2C%22start_url%22%3A%22.%22%7D">
@@ -86,6 +86,12 @@ header.top .iconbtn{flex-shrink:0}
 .rowitem .r{flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right}
 .rowitem .q{margin-top:0}
 .locl{color:var(--text);font-weight:600;font-size:13px}
+.fixwrap{background:var(--surface2);border:1px solid var(--border2);border-radius:12px;margin-top:6px;overflow:hidden}
+.fixwrap .flag{border:none;margin:0;background:none}
+.fixwrap .flag .t b{color:var(--amber)}
+.fixbody{padding:0 10px 12px;display:none}
+.fixwrap.open .fixbody{display:block}
+.fixwrap.open{border-color:var(--amber)}
 .filters.places{margin-top:-2px}
 .filters.places .fbtn{font-size:13px;padding:6px 12px}
 .item.done .q{color:var(--green)}
@@ -199,7 +205,7 @@ nav.bottom button.on{color:var(--amber)}
 // ===== config (publishable key only — data is protected by member-only database functions) =====
 const SB_URL = 'https://uvzgmtcuvalhforgldqd.supabase.co';
 const SB_KEY = 'sb_publishable_zjsQdGCXsyz7KxfASbDPMQ_itWixah0';
-const APP_VER = '1.6';
+const APP_VER = '1.7';
 const VERSION = 'v' + APP_VER + ' · 2026-12-13';
 const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'tuc-inv-auth' } });
 
@@ -637,7 +643,17 @@ async function nextUncounted(prev) {
 }
 
 // ===== ITEM: price, details, every location, review flags =====
-async function openItem(itemId) {
+function fixForm(kind, it) {
+  if (kind === 'missing_price') return `
+    <div class="row"><div class="field"><label>Price paid ($)</label><input id="fixP" type="number" inputmode="decimal" step="0.01" placeholder="e.g. 24.99"></div>
+      <div class="field"><label>For how many ${esc(it.base_unit)}</label><input id="fixQ" type="number" inputmode="decimal" value="${it.pkg_qty || 1}"></div></div>
+    <div class="field"><label>Supplier (optional)</label><input id="fixS" value="${esc(it.supplier || '')}" placeholder="Richelieu, KSC, Hafele…"></div>
+    <div class="ref" id="fixCalc"></div><button class="btn primary" id="fixPSave">Save price</button>`;
+  if (kind === 'missing_category') return `
+    <div class="field"><label>Pick a category — saves right away</label><select id="fixC"><option value="">Choose…</option>${(S.cats || []).map(c => `<option value="${esc(c.code)}">${esc(c.name)}</option>`).join('')}</select></div>`;
+  return '';
+}
+async function openItem(itemId, openKind) {
   openSheet('<div class="empty">Loading…</div>');
   let d; try { d = await rpc('inv_item', { p_item_id: itemId }); } catch (e) { $('#sheetBody').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
   const it = d.item, cur = d.prices[0];
@@ -645,8 +661,10 @@ async function openItem(itemId) {
     : `<b>${cost(it.unit_cost)}</b> / ${esc(it.base_unit)} · ${cur ? (cur.source === 'historical_2024' ? 'from Jan 2024 sheet (not re-checked)' : esc(cur.source) + ' ' + fmtDate(cur.date)) : ''}${it.supplier ? ' · ' + esc(it.supplier) : ''}`;
   $('#sheetBody').innerHTML = `
     <h3>${esc(it.name)}</h3><div class="ref">${esc(it.item_code)} · ${esc(catName(it.category_code))}</div>
-    ${d.flags.length ? `<div class="box" style="border-color:var(--amber-glow)"><h4 style="color:var(--amber)">Review</h4>${d.flags.map(f => `<div class="flag" style="padding:8px;margin-top:6px"><div class="t">${esc(FLAG_T[f.kind] || f.kind)}<small>${esc(f.detail || '')}</small></div><button class="iconbtn" data-dismiss="${f.id}">Dismiss</button></div>`).join('')}</div>` : ''}
-    <div class="box"><h4>Price</h4><div style="font-size:14px;margin-bottom:10px">${priceLine}</div>
+    ${d.flags.length ? `<div class="box" style="border-color:var(--amber-glow)"><h4 style="color:var(--amber)">Review — tap to fix</h4>${d.flags.map(f => `<div class="fixwrap" data-kind="${esc(f.kind)}">
+      <div class="flag" style="padding:10px"><div class="t"><b>${esc(FLAG_T[f.kind] || f.kind)}</b><small>${esc(f.detail || '')}</small></div><button class="iconbtn" data-dismiss="${f.id}">Dismiss</button></div>
+      <div class="fixbody">${fixForm(f.kind, it)}</div></div>`).join('')}</div>` : ''}
+    <div class="box" ${d.flags.some(f => f.kind === 'missing_price') ? 'style="display:none"' : ''}><h4>Price</h4><div style="font-size:14px;margin-bottom:10px">${priceLine}</div>
       <div class="row"><div class="field"><label>Price paid ($)</label><input id="pP" type="number" inputmode="decimal" step="0.01" placeholder="e.g. 495.00"></div>
         <div class="field"><label>For how many ${esc(it.base_unit)}</label><input id="pQ" type="number" inputmode="decimal" value="${it.pkg_qty || 1}"></div></div>
       <div class="field"><label>Supplier (optional)</label><input id="pS" value="${esc(it.supplier || '')}" placeholder="Richelieu, KSC, Hafele…"></div>
@@ -675,6 +693,33 @@ async function openItem(itemId) {
     if (!patch.name) return toast('Name cannot be blank', 'err');
     try { await write('inv_update_item', { p_item_id: it.id, p_patch: patch }); toast('Details saved', 'ok'); await afterItemChange(it.id); } catch (e) { toast(e.message, 'err'); }
   };
+  // Tap a review item to open its fix right there (price / category); others jump to the right section
+  document.querySelectorAll('.fixwrap').forEach(w => {
+    w.querySelector('.flag').onclick = e => {
+      if (e.target.closest('button')) return;
+      const k = w.dataset.kind;
+      if (k === 'missing_price' || k === 'missing_category') { w.classList.toggle('open'); const inp = w.querySelector('input,select'); if (w.classList.contains('open') && inp) setTimeout(() => inp.focus(), 50); }
+      else if (k === 'details_needed') $('#dN').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      else document.querySelector('[data-s]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+  });
+  const fp = $('#fixP'), fq = $('#fixQ');
+  if (fp) {
+    const upd = () => { const p = +fp.value, q = +fq.value; $('#fixCalc').textContent = fp.value !== '' && q > 0 ? '= ' + cost(p / q) + ' per ' + it.base_unit : ''; };
+    fp.oninput = upd; fq.oninput = upd;
+    $('#fixPSave').onclick = async () => {
+      if (fp.value === '') return toast('Enter the price paid', 'err');
+      try { await write('inv_set_price', { p_item_id: it.id, p_package_price: +fp.value, p_package_qty: +fq.value || 1, p_supplier: ($('#fixS').value || '').trim() || null });
+        toast('Price saved — flag cleared', 'ok'); await afterItemChange(it.id); } catch (e) { toast(e.message, 'err'); }
+    };
+  }
+  const fc = $('#fixC');
+  if (fc) fc.onchange = async () => {
+    if (!fc.value) return;
+    try { await write('inv_update_item', { p_item_id: it.id, p_patch: { category_code: fc.value } }); toast('Category saved — flag cleared', 'ok'); await afterItemChange(it.id); }
+    catch (e) { toast(e.message, 'err'); }
+  };
+  if (openKind) { const w = document.querySelector('.fixwrap[data-kind="' + openKind + '"]'); if (w) w.querySelector('.flag').click(); }
   document.querySelectorAll('[data-dismiss]').forEach(b => b.onclick = async () => {
     try { await rpc('inv_resolve_flag', { p_flag_id: +b.dataset.dismiss }); b.closest('.flag').remove(); toast('Dismissed', 'ok'); } catch (e) { toast(e.message, 'err'); }
   });
@@ -874,9 +919,9 @@ async function renderReview(keepScroll) {
   $('#view').innerHTML = `<div class="ref">Count first — none of this blocks counting. Tap any item to fix it. <b>Dismiss</b> = checked, nothing to change.</div>` +
     (Object.keys(groups).length ? Object.entries(groups).map(([k, arr]) => `<div class="sectiontitle">${esc(FLAG_T[k] || k)} (${arr.length})</div>
       ${FLAG_HELP[k] ? `<div class="ref" style="margin-top:-4px">${esc(FLAG_HELP[k])}</div>` : ''}
-      <div class="list-plain">${arr.map(x => `<div class="flag" data-item="${x.item_id || ''}"><div class="t">${esc(x.item_name || '')}<small>${esc(x.item_code || '')} · ${esc(x.detail || '')}</small></div>
+      <div class="list-plain">${arr.map(x => `<div class="flag" data-item="${x.item_id || ''}" data-kind="${esc(x.kind)}"><div class="t">${esc(x.item_name || '')}<small>${esc(x.item_code || '')} · ${esc(x.detail || '')}</small></div>
       <button class="iconbtn" data-id="${x.id}">Dismiss</button></div>`).join('')}</div>`).join('') : '<div class="empty">Nothing to review ✓</div>');
-  document.querySelectorAll('.flag[data-item]').forEach(row => row.onclick = e => { if (e.target.closest('button')) return; if (row.dataset.item) openItem(row.dataset.item); });
+  document.querySelectorAll('.flag[data-item]').forEach(row => row.onclick = e => { if (e.target.closest('button')) return; if (row.dataset.item) openItem(row.dataset.item, row.dataset.kind); });
   document.querySelectorAll('.flag button[data-id]').forEach(b => b.onclick = async () => {
     try { await rpc('inv_resolve_flag', { p_flag_id: +b.dataset.id }); b.closest('.flag').remove(); S.home.open_flags = Math.max(0, (S.home.open_flags || 1) - 1); }
     catch (e) { toast(e.message, 'err'); }
