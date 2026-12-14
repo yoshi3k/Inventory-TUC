@@ -7,8 +7,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TUC Inventory">
 <meta name="theme-color" content="#0f0f0f">
-<title>TUC Inventory</title>
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>TUC Inventory v1.1</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -22,7 +23,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px}
-body{padding-top:var(--safe-t);padding-bottom:calc(72px + var(--safe-b))}
+body{padding-bottom:calc(72px + var(--safe-b))}
 button{font-family:inherit;color:inherit;cursor:pointer}
 input,select,textarea{font-family:inherit;font-size:16px;color:var(--text);background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:12px;width:100%}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amber)}
@@ -30,7 +31,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amber)}
 .mono{font-family:'DM Mono',monospace}
 .muted{color:var(--muted)}.faint{color:var(--faint)}
 .wrap{max-width:900px;margin:0 auto;padding:12px 14px}
-header.top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(15,15,15,.96);backdrop-filter:blur(8px);z-index:20}
+header.top{display:flex;align-items:center;gap:10px;padding:calc(12px + var(--safe-t)) 14px 10px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(15,15,15,.96);backdrop-filter:blur(8px);z-index:20}
 header.top .title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.06em;color:var(--amber);flex:1;line-height:1}
 header.top .title small{display:block;font-family:'DM Sans';font-size:11px;letter-spacing:0;color:var(--muted)}
 .iconbtn{background:var(--surface);border:1px solid var(--border);border-radius:10px;height:38px;min-width:38px;padding:0 10px;font-size:14px}
@@ -77,7 +78,7 @@ header.top .title small{display:block;font-family:'DM Sans';font-size:11px;lette
 .loctitle{font-family:'Bebas Neue';font-size:30px;letter-spacing:.04em;line-height:1;margin:0}
 nav.bottom{position:fixed;left:0;right:0;bottom:0;background:rgba(18,18,18,.98);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:var(--safe-b);z-index:30}
 nav.bottom button{background:none;border:none;padding:10px 0 9px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
-nav.bottom button .ic{font-size:19px;line-height:1}
+nav.bottom button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav.bottom button.on{color:var(--amber)}
 .btn{border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:700;width:100%}
 .btn.primary{background:var(--amber);color:#111}
@@ -115,7 +116,7 @@ nav.bottom button.on{color:var(--amber)}
 .result .big{font-family:'DM Mono';font-size:30px;color:var(--amber)}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:#222;border:1px solid var(--border2);padding:10px 16px;border-radius:12px;z-index:80;font-size:14px;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}.toast.err{border-color:var(--red);color:#ffb3b3}.toast.ok{border-color:var(--green)}
-.login{max-width:380px;margin:12vh auto 0;padding:20px}
+.login{max-width:380px;margin:12vh auto 0;padding:calc(20px + var(--safe-t)) 20px 20px}
 .login .logo{font-family:'Bebas Neue';font-size:44px;color:var(--amber);letter-spacing:.06em;text-align:center;line-height:1}
 .list-plain{display:flex;flex-direction:column;gap:8px}
 .flag{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px;display:flex;gap:10px;align-items:center}
@@ -129,6 +130,10 @@ nav.bottom button.on{color:var(--amber)}
 .copyai.ok{border-color:var(--green);color:var(--green)}
 .syncbar{background:var(--amber-dim);color:var(--amber);font-size:12px;text-align:center;padding:5px;display:none}
 .pick{max-height:52vh;overflow-y:auto}
+.box{background:var(--surface2);border:1px solid var(--border2);border-radius:12px;padding:12px;margin:10px 0}
+.box h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.flag{cursor:pointer}
+.exportbtn{background:var(--blue-dim);border:1px solid rgba(78,158,255,.4);color:var(--blue);border-radius:12px;padding:13px;font-size:15px;font-weight:700;width:100%;margin-top:16px}
 </style>
 </head>
 <body>
@@ -151,10 +156,10 @@ nav.bottom button.on{color:var(--amber)}
   </header>
   <main class="wrap" id="view"></main>
   <nav class="bottom">
-    <button data-nav="#/" class="on"><span class="ic">▦</span>Count</button>
-    <button data-nav="#/search"><span class="ic">⌕</span>Search</button>
-    <button data-nav="#/review"><span class="ic">⚑</span>Review</button>
-    <button data-nav="#/notes"><span class="ic">✎</span>Notes</button>
+    <button data-nav="#/" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Count</button>
+    <button data-nav="#/search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Search</button>
+    <button data-nav="#/review"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>Review</button>
+    <button data-nav="#/notes"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg>Notes</button>
   </nav>
 </div>
 
@@ -166,26 +171,28 @@ nav.bottom button.on{color:var(--amber)}
 // ===== config (publishable key only — data is protected by member-only database functions) =====
 const SB_URL = 'https://uvzgmtcuvalhforgldqd.supabase.co';
 const SB_KEY = 'sb_publishable_zjsQdGCXsyz7KxfASbDPMQ_itWixah0';
-const VERSION = 'v1.0 · 2026-12-13';
+const VERSION = 'v1.1 · 2026-12-13';
 const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'tuc-inv-auth' } });
 
 // ===== helpers =====
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => n == null ? '—' : '$' + Number(n).toLocaleString('en-CA', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-const cost = n => n == null ? '—' : '$' + (Number(n) < 1 ? Number(n).toFixed(3) : Number(n).toFixed(2));
+const cost = n => n == null ? '—' : '$' + (Number(n) < 0.1 ? Number(n).toFixed(4) : Number(n) < 1 ? Number(n).toFixed(3) : Number(n).toFixed(2));
 const num = n => n == null ? '—' : (Math.round(Number(n) * 100) / 100).toLocaleString('en-CA');
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'k' + Date.now() + Math.random().toString(16).slice(2));
+const fmtDate = d => d ? String(d).slice(0, 10) : '';
 let toastT;
 function toast(msg, kind = '') { const t = $('#toast'); t.textContent = msg; t.className = 'toast show ' + kind; clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast', 2600); }
 const shortName = n => String(n).replace(/^(Hardware\s*-\s*|Drawer Slides\s*-\s*|Edgebanding\s*-\s*|Material\s*-\s*|Screws\s*-\s*)/i, m => m.trim().replace(/\s*-\s*$/, '') + ' · ');
+const UNITS = ['ea', 'pair', 'sheet', 'ft', 'container', 'box', 'roll', 'lb', 'set'];
 
 async function rpc(fn, args) {
   const { data, error } = await sb.rpc(fn, args || {});
   if (error) throw new Error(error.message);
   return data;
 }
-// Writes: each carries an idempotency key; if the network drops, it waits in an outbox and retries safely.
+// Writes carry an idempotency key; if the network drops they wait in an outbox and retry safely.
 const QKEY = 'tuc-inv-outbox';
 const outbox = () => { try { return JSON.parse(localStorage.getItem(QKEY) || '[]'); } catch { return []; } };
 const saveOutbox = q => { try { localStorage.setItem(QKEY, JSON.stringify(q)); } catch {} updateSync(); };
@@ -200,7 +207,7 @@ async function write(fn, args) {
   }
 }
 async function flush() {
-  let q = outbox(); if (!q.length) return;
+  const q = outbox(); if (!q.length) return;
   const keep = [];
   for (const op of q) {
     try { await rpc(op.fn, op.args); }
@@ -211,8 +218,10 @@ async function flush() {
 window.addEventListener('online', flush); setInterval(flush, 30000);
 
 // ===== state =====
-const S = { home: null, locs: null, cats: null, loc: null, filter: 'todo', session: null };
+// S.view = { kind: 'loc' | 'cat', code, title, crumb, codeLabel, stock, children, locId }
+const S = { home: null, locs: null, cats: null, view: null, filter: 'todo', session: null };
 const locById = id => (S.home?.locations || []).find(l => l.id === id);
+const catName = code => (S.cats || []).find(c => c.code === code)?.name || code || 'No category';
 
 // ===== auth gate: nothing loads until signed in =====
 async function boot() {
@@ -249,13 +258,18 @@ document.querySelectorAll('nav.bottom button').forEach(b => b.onclick = () => { 
 $('#backBtn').onclick = () => history.back();
 $('#refreshBtn').onclick = () => refreshCurrent(true);
 function setNav(h) { document.querySelectorAll('nav.bottom button').forEach(b => b.classList.toggle('on', b.dataset.nav === h)); }
+function parseView(h) {
+  const m = h.match(/^#\/(loc|cat)\/([^?]*)(?:\?f=(.*))?$/);
+  return m ? { kind: m[1], code: decodeURIComponent(m[2]), focus: m[3] } : null;
+}
 async function route() {
   closeSheet();
   const h = location.hash || '#/';
   const sess = S.home?.session; $('#sessLabel').textContent = sess ? sess.name + ' · count open' : 'No open count';
-  $('#backBtn').style.display = h.startsWith('#/loc/') ? 'block' : 'none';
+  const v = parseView(h);
+  $('#backBtn').style.display = v ? 'block' : 'none';
   window.scrollTo(0, 0);
-  if (h.startsWith('#/loc/')) { setNav('#/'); const [code, focus] = decodeURIComponent(h.slice(6)).split('?f='); return renderLocation(code, focus); }
+  if (v) { setNav('#/'); return renderView(v.kind, v.code, v.focus); }
   if (h === '#/search') { setNav(h); return renderSearch(); }
   if (h === '#/review') { setNav(h); return renderReview(); }
   if (h === '#/notes') { setNav(h); return renderNotes(); }
@@ -263,9 +277,10 @@ async function route() {
 }
 async function refreshCurrent(showToast) {
   try { S.home = await rpc('inv_home'); } catch (e) { return toast(e.message, 'err'); }
-  const h = location.hash || '#/';
-  if (h.startsWith('#/loc/')) { const code = decodeURIComponent(h.slice(6)).split('?f=')[0]; await loadLocation(code); drawLocation(); }
+  const h = location.hash || '#/', v = parseView(h);
+  if (v) { await loadView(v.kind, v.code); drawView(); }
   else if (h === '#/' || h === '') renderHome();
+  else if (h === '#/review') renderReview();
   if (showToast) toast('Updated');
 }
 
@@ -311,23 +326,34 @@ function renderHome() {
     <div class="sectiontitle">By category</div>
     <div class="grid">${(H.by_category || []).filter(c => c.lines).map(c => {
       const p = Math.round(100 * c.counted / c.lines);
-      return `<div class="tile ${c.counted >= c.lines ? 'st-done' : c.counted ? 'st-part' : 'st-none'}"><div class="n">${esc(c.name)}</div>
-      <div class="s">${c.counted}/${c.lines} · ${money(c.recorded_value)}</div><div class="mini"><div style="width:${p}%"></div></div></div>`; }).join('')}</div>
-    <div style="display:flex;gap:8px;margin:18px 0 6px;flex-wrap:wrap">
+      return `<button class="tile ${c.counted >= c.lines ? 'st-done' : c.counted ? 'st-part' : 'st-none'}" onclick="location.hash='#/cat/${esc(c.code)}'"><div class="n">${esc(c.name)}</div>
+      <div class="s">${c.counted}/${c.lines} counted · ${money(c.recorded_value)}</div><div class="mini"><div style="width:${p}%"></div></div></button>`; }).join('')}</div>
+    <button class="exportbtn" id="exportBtn">Export for accountant (Excel)</button>
+    <div style="display:flex;gap:8px;margin:12px 0 6px;flex-wrap:wrap">
       <button class="copyai" id="copyAI">Copy to AI</button>
       <button class="copyai" onclick="signOut()">Sign out</button>
     </div>
     <div class="faint" style="font-size:11px">${VERSION}</div>`;
   $('#copyAI').onclick = e => copyText(aiSnapshot(), e.currentTarget);
+  $('#exportBtn').onclick = e => exportXlsx(e.currentTarget);
 }
 
-// ===== LOCATION =====
-async function loadLocation(code) { S.loc = await rpc('inv_location', { p_location: code }); }
-async function renderLocation(code, focus) {
+// ===== LOCATION / CATEGORY VIEW =====
+async function loadView(kind, code) {
+  if (kind === 'loc') {
+    const L = await rpc('inv_location', { p_location: code });
+    L.stock.forEach(s => { s.location_id = L.location.id; s.loc_name = L.location.name; s.loc_code = L.location.loc_code; });
+    S.view = { kind, code, title: L.location.name, crumb: L.location.path, codeLabel: L.location.loc_code, stock: L.stock, children: L.children, locId: L.location.id };
+  } else {
+    const C = await rpc('inv_category', { p_code: code });
+    S.view = { kind, code, title: C.category?.name || 'No category', crumb: 'Category · every location', codeLabel: code, stock: C.stock, children: [], locId: null };
+  }
+}
+async function renderView(kind, code, focus) {
   $('#view').innerHTML = '<div class="empty">Loading…</div>';
-  try { await loadLocation(code); } catch (e) { $('#view').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
-  drawLocation();
-  if (focus) { const s = S.loc.stock.find(x => x.stock_id === focus); if (s) openCount(s); }
+  try { await loadView(kind, code); } catch (e) { $('#view').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
+  drawView();
+  if (focus) { const s = S.view.stock.find(x => x.stock_id === focus); if (s) openCount(s); }
 }
 function stockStatus(s) {
   if (s.verify_state === 'seal_broken') return '<span class="chip red">Seal broken</span>';
@@ -348,40 +374,40 @@ function stockQtyLine(s) {
   return '<span class="faint">2024: — · unknown</span>';
 }
 const TAPE = { red: '#e05252', blue: '#4e9eff', green: '#52c97f', yellow: '#f5d723', orange: '#f5a623' };
-function drawLocation() {
-  const L = S.loc, loc = L.location, all = L.stock;
+function drawView() {
+  const V = S.view, all = V.stock;
   const todo = all.filter(s => !s.counted), done = all.filter(s => s.counted);
   const shown = S.filter === 'todo' ? todo : S.filter === 'done' ? done : all;
-  const kids = L.children.map(c => locById(c.id) || Object.assign({ lines: 0, counted: 0 }, c));
+  const kids = (V.children || []).map(c => locById(c.id) || Object.assign({ lines: 0, counted: 0 }, c));
+  const isCat = V.kind === 'cat';
   $('#view').innerHTML = `
-    <div class="crumb">${esc(loc.path)}</div>
+    <div class="crumb">${esc(V.crumb)}</div>
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px">
-      <h1 class="loctitle">${esc(loc.name)}</h1><span class="mono faint" style="font-size:12px;white-space:nowrap">${esc(loc.loc_code)}</span></div>
+      <h1 class="loctitle">${esc(V.title)}</h1><span class="mono faint" style="font-size:12px;white-space:nowrap">${esc(V.codeLabel || '')}</span></div>
     ${kids.length ? `<div class="sectiontitle">Inside</div><div class="grid">${kids.map(locTile).join('')}</div>` : ''}
     ${all.length ? `<div class="filters">
       <button class="fbtn ${S.filter === 'todo' ? 'on' : ''}" data-f="todo">To count (${todo.length})</button>
       <button class="fbtn ${S.filter === 'done' ? 'on' : ''}" data-f="done">Counted (${done.length})</button>
       <button class="fbtn ${S.filter === 'all' ? 'on' : ''}" data-f="all">All (${all.length})</button></div>` : `<div class="sectiontitle">Items</div>`}
     <div class="grid">
-      ${shown.map((s, i) => `<button class="item ${s.counted ? 'done' : ''} ${s.verify_state === 'seal_broken' ? 'broken' : ''}" data-i="${all.indexOf(s)}">
+      ${shown.map(s => `<button class="item ${s.counted ? 'done' : ''} ${s.verify_state === 'seal_broken' ? 'broken' : ''}" data-i="${all.indexOf(s)}">
         ${s.seal_colour && s.verify_state !== 'out_of_stock' ? `<span class="tape" style="background:${TAPE[s.seal_colour] || s.seal_colour}"></span>` : ''}
         <div class="nm">${esc(shortName(s.name))}${s.container ? ' <span class="muted">· ' + esc(s.container) + '</span>' : ''}</div>
-        <div class="cd">${esc(s.item_code)}${s.needs_details ? ' · details needed' : ''}</div>
+        <div class="cd">${isCat ? esc(s.loc_name) + ' · ' : ''}${esc(s.item_code)}${s.unit_cost == null ? ' · <span style="color:var(--amber)">no price</span>' : ''}${s.needs_details ? ' · details needed' : ''}</div>
         <div>${stockStatus(s)}</div><div class="q">${stockQtyLine(s)}</div></button>`).join('')}
-      <button class="tile" style="border-left-color:var(--blue);justify-content:center;align-items:center;color:var(--blue)" id="addHere">＋ Add an item that's not listed</button>
+      ${isCat ? '' : '<button class="tile" style="border-left-color:var(--blue);justify-content:center;align-items:center;color:var(--blue)" id="addHere">＋ Add an item that\'s not listed</button>'}
     </div>
     ${!shown.length && all.length ? '<div class="empty">' + (S.filter === 'todo' ? 'Everything here is counted ✓' : 'Nothing here yet') + '</div>' : ''}`;
-  document.querySelectorAll('.fbtn').forEach(b => b.onclick = () => { S.filter = b.dataset.f; drawLocation(); });
+  document.querySelectorAll('.fbtn').forEach(b => b.onclick = () => { S.filter = b.dataset.f; drawView(); });
   document.querySelectorAll('.item').forEach(b => b.onclick = () => openCount(all[+b.dataset.i]));
-  $('#addHere').onclick = () => openAddItem(loc);
+  if (!isCat) $('#addHere').onclick = () => openAddItem({ name: V.title, loc_code: V.codeLabel });
 }
 
 // ===== SHEET =====
-function openSheet(html) { $('#sheetBody').innerHTML = html; $('#sheetBg').style.display = 'block'; requestAnimationFrame(() => $('#sheet').classList.add('open')); }
+function openSheet(html) { $('#sheetBody').innerHTML = html; $('#sheet').scrollTop = 0; $('#sheetBg').style.display = 'block'; requestAnimationFrame(() => $('#sheet').classList.add('open')); }
 function closeSheet() { $('#sheet').classList.remove('open'); $('#sheetBg').style.display = 'none'; }
 $('#sheetBg').onclick = closeSheet;
 
-// keypad component
 function keypad(id, extra) {
   const k = ['7', '8', '9', '⌫', '4', '5', '6', 'C', '1', '2', '3', '.', '0'];
   return `<div class="keypad" id="${id}">${k.map(x => `<button data-k="${x}">${x}</button>`).join('')}
@@ -403,37 +429,39 @@ function openCount(s) {
   const quick = [{ l: '+1', v: 1 }, { l: '+5', v: 5 }, { l: '+10', v: 10 }];
   if (pkg) quick.push({ l: '+1 pkg (' + num(pkg.to_base) + ')', v: pkg.to_base }); else quick.push({ l: '+¼', v: 0.25 });
   const isFast = s.category === 'FA', isEB = s.category === 'E';
-  C = { s, val: '', est: s.tracking_policy === 'estimated' && isFast ? false : false, seal: null };
+  C = { s, val: '', est: false, seal: null };
   const sealed = s.verify_state === 'sealed_verified' && s.qty != null;
-  let ref = [];
+  const ref = [];
   if (s.historical_qty != null) ref.push(`2024 sheet: <b>${num(s.historical_qty)}</b> (unverified)`);
   if (s.qty != null) ref.push(`On record: <b>${num(s.qty)}</b>`);
   if (s.counted) ref.push(`<span style="color:var(--green)">Already counted this year${s.times_counted > 1 ? ' (' + s.times_counted + '×)' : ''} — saving replaces it</span>`);
   openSheet(`
     <h3>${esc(s.name)}</h3>
-    <div class="ref">${esc(s.item_code)} · ${esc(S.loc?.location?.name || '')}${s.container ? ' · ' + esc(s.container) : ''} · unit: ${esc(s.base_unit)}${s.unit_cost != null ? ' · ' + cost(s.unit_cost) + '/' + esc(s.base_unit) : ' · <span style="color:var(--amber)">no price</span>'}<br>${ref.join(' · ')}</div>
+    <div class="ref">${esc(s.item_code)} · ${esc(s.loc_name || S.view?.title || '')}${s.container ? ' · ' + esc(s.container) : ''} · unit: ${esc(s.base_unit)} ·
+      ${s.unit_cost != null ? cost(s.unit_cost) + '/' + esc(s.base_unit) : '<span style="color:var(--amber)">no price</span>'}<br>${ref.join(' · ')}</div>
     ${s.verify_state === 'seal_broken' ? `<div class="banner red">Seal was broken — count it and reseal.</div>` : ''}
-    ${sealed ? `<div class="banner seal"><span class="sw" style="background:${TAPE[s.seal_colour] || '#888'}"></span> &nbsp;Sealed ${esc(s.seal_colour || '')} tape with <b>${num(s.qty_at_seal ?? s.qty)}</b>${s.sealed_at ? ' on ' + new Date(s.sealed_at).toLocaleDateString('en-CA') : ''}
-      <div class="row" style="margin-top:10px"><button class="btn green" id="sealOk">✓ Tape intact</button><button class="btn red" id="sealBroke">Broke seal</button></div></div>` : ''}
+    ${sealed ? `<div class="banner seal"><span class="sw" style="background:${TAPE[s.seal_colour] || '#888'}"></span> &nbsp;Sealed ${esc(s.seal_colour || '')} tape with <b>${num(s.qty_at_seal ?? s.qty)}</b>${s.sealed_at ? ' on ' + fmtDate(s.sealed_at) : ''}
+      <div class="row" style="margin-top:10px"><button class="btn green" id="sealOk">Tape intact</button><button class="btn red" id="sealBroke">Broke seal</button></div></div>` : ''}
     <div class="display" id="disp"><span class="faint">0</span><small>${esc(s.base_unit)}</small></div>
     ${keypad('kp', quick)}
     <div class="opts">
       <button class="tog" id="tEst">≈ Estimate</button>
-      <button class="tog" id="tSeal">▬ Seal with tape</button>
+      <button class="tog" id="tSeal">Seal with tape</button>
       <span id="sealCols" style="display:none;gap:6px;align-items:center">${Object.keys(TAPE).map(c => `<span class="sw" data-c="${c}" style="background:${TAPE[c]}"></span>`).join(' ')}</span>
-      ${isFast ? '<button class="tog" id="tWeigh">⚖ Weigh it</button>' : ''}
-      ${isEB ? '<button class="tog" id="tRoll">◎ Measure roll</button>' : ''}
+      ${isFast ? '<button class="tog" id="tWeigh">Weigh it</button>' : ''}
+      ${isEB ? '<button class="tog" id="tRoll">Measure roll</button>' : ''}
     </div>
     <div class="row"><button class="btn ghost" id="zeroBtn">None here (0)</button><button class="btn primary" id="saveBtn">Save count</button></div>
-    <div class="links"><button id="lMove">Move to another spot…</button><button id="lHist">History</button></div>`);
+    <div class="links"><button id="lItem">Price &amp; details</button><button id="lMove">Move…</button><button id="lHist">History</button></div>`);
   const draw = () => { $('#disp').innerHTML = (C.val ? esc(C.val) : '<span class="faint">0</span>') + `<small>${esc(s.base_unit)}${C.est ? ' ≈ est.' : ''}</small>`; };
   bindKeypad('kp', () => C.val, v => { C.val = v; draw(); });
   $('#tEst').onclick = e => { C.est = !C.est; e.currentTarget.classList.toggle('on', C.est); draw(); };
-  $('#tSeal').onclick = e => { const on = !C.seal; C.seal = on ? 'red' : null; e.currentTarget.classList.toggle('on', on); $('#sealCols').style.display = on ? 'inline-flex' : 'none'; markCol(); };
   const markCol = () => document.querySelectorAll('#sealCols .sw').forEach(x => x.classList.toggle('on', x.dataset.c === C.seal));
+  $('#tSeal').onclick = e => { const on = !C.seal; C.seal = on ? 'red' : null; e.currentTarget.classList.toggle('on', on); $('#sealCols').style.display = on ? 'inline-flex' : 'none'; markCol(); };
   document.querySelectorAll('#sealCols .sw').forEach(x => x.onclick = () => { C.seal = x.dataset.c; markCol(); });
   $('#saveBtn').onclick = () => saveCount(C.est ? 'estimated' : 'counted');
   $('#zeroBtn').onclick = () => saveCount('zero');
+  $('#lItem').onclick = () => openItem(s.item_id);
   $('#lMove').onclick = () => openMove(s);
   $('#lHist').onclick = () => openHistory(s);
   if (isFast) $('#tWeigh').onclick = () => openWeigh(s);
@@ -456,11 +484,66 @@ async function saveCount(result) {
   } catch (e) { toast(e.message, 'err'); btn.disabled = false; }
 }
 async function nextUncounted(prev) {
-  try { await loadLocation(S.loc.location.loc_code); } catch {}
-  drawLocation();
-  const all = S.loc.stock, i = all.findIndex(x => x.stock_id === prev.stock_id);
-  const nxt = all.slice(i + 1).concat(all.slice(0, Math.max(0, i))).find(x => !x.counted && x.stock_id !== prev.stock_id);
+  if (!S.view) { closeSheet(); return; }
+  try { await loadView(S.view.kind, S.view.code); } catch {}
+  drawView();
+  const all = S.view.stock, i = all.findIndex(x => x.stock_id === prev.stock_id);
+  if (i < 0) { closeSheet(); return; }
+  const nxt = all.slice(i + 1).concat(all.slice(0, i)).find(x => !x.counted && x.stock_id !== prev.stock_id);
   if (nxt) setTimeout(() => openCount(nxt), 180); else { closeSheet(); toast('Everything here is counted ✓', 'ok'); }
+}
+
+// ===== ITEM: price, details, every location, review flags =====
+async function openItem(itemId) {
+  openSheet('<div class="empty">Loading…</div>');
+  let d; try { d = await rpc('inv_item', { p_item_id: itemId }); } catch (e) { $('#sheetBody').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
+  const it = d.item, cur = d.prices[0];
+  const priceLine = it.unit_cost == null ? '<span style="color:var(--amber)">No price yet</span>'
+    : `<b>${cost(it.unit_cost)}</b> / ${esc(it.base_unit)} · ${cur ? (cur.source === 'historical_2024' ? 'from Jan 2024 sheet (not re-checked)' : esc(cur.source) + ' ' + fmtDate(cur.date)) : ''}${it.supplier ? ' · ' + esc(it.supplier) : ''}`;
+  $('#sheetBody').innerHTML = `
+    <h3>${esc(it.name)}</h3><div class="ref">${esc(it.item_code)} · ${esc(catName(it.category_code))}</div>
+    ${d.flags.length ? `<div class="box" style="border-color:var(--amber-glow)"><h4 style="color:var(--amber)">Review</h4>${d.flags.map(f => `<div class="flag" style="padding:8px;margin-top:6px"><div class="t">${esc(FLAG_T[f.kind] || f.kind)}<small>${esc(f.detail || '')}</small></div><button class="iconbtn" data-dismiss="${f.id}">Dismiss</button></div>`).join('')}</div>` : ''}
+    <div class="box"><h4>Price</h4><div style="font-size:14px;margin-bottom:10px">${priceLine}</div>
+      <div class="row"><div class="field"><label>Price paid ($)</label><input id="pP" type="number" inputmode="decimal" step="0.01" placeholder="e.g. 495.00"></div>
+        <div class="field"><label>For how many ${esc(it.base_unit)}</label><input id="pQ" type="number" inputmode="decimal" value="${it.pkg_qty || 1}"></div></div>
+      <div class="field"><label>Supplier (optional)</label><input id="pS" value="${esc(it.supplier || '')}" placeholder="Richelieu, KSC, Hafele…"></div>
+      <div class="ref" id="pCalc"></div>
+      <button class="btn primary" id="pSave">Save price</button></div>
+    <div class="box"><h4>Where it is</h4><div class="grid">${d.stock.map((s, i) => `<button class="tile ${s.counted ? 'st-done' : 'st-none'}" data-s="${i}"><div class="n">${esc(s.loc_name)}${s.container ? ' · ' + esc(s.container) : ''}</div><div class="s">${stockQtyLine(s)}</div><div class="s">${s.counted ? 'Counted ✓' : 'Tap to count'}</div></button>`).join('')}</div></div>
+    <div class="box"><h4>Details</h4>
+      <div class="field"><label>Name</label><input id="dN" value="${esc(it.name)}"></div>
+      <div class="row"><div class="field"><label>Category</label><select id="dC"><option value="">—</option>${(S.cats || []).map(c => `<option value="${esc(c.code)}" ${c.code === it.category_code ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
+        <div class="field"><label>Unit</label><select id="dU">${UNITS.concat(UNITS.includes(it.base_unit) ? [] : [it.base_unit]).map(u => `<option ${u === it.base_unit ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select></div></div>
+      <div class="row"><div class="field"><label>Status</label><select id="dSt">${['active', 'discontinued', 'obsolete', 'archived'].map(x => `<option ${x === it.status ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+        <div class="field"><label>Mfr part #</label><input id="dM" value="${esc(it.mfr_part_no || '')}"></div></div>
+      <div class="field"><label>Notes</label><input id="dNo" value="${esc(it.notes || '')}"></div>
+      <button class="btn ghost" id="dSave">Save details</button></div>
+    ${d.prices.length > 1 ? `<div class="box"><h4>Price history</h4>${d.prices.slice(0, 6).map(p => `<div class="ref" style="margin:4px 0">${fmtDate(p.date)} · ${cost(p.unit_price)}/${esc(it.base_unit)} (${money2(p.package_price)} for ${num(p.package_qty)}) · ${esc(p.source)}${p.supplier ? ' · ' + esc(p.supplier) : ''}</div>`).join('')}</div>` : ''}`;
+  const calc = () => { const p = +$('#pP').value, q = +$('#pQ').value; $('#pCalc').textContent = p >= 0 && q > 0 && $('#pP').value !== '' ? '= ' + cost(p / q) + ' per ' + it.base_unit : ''; };
+  $('#pP').oninput = calc; $('#pQ').oninput = calc;
+  $('#pSave').onclick = async () => {
+    if ($('#pP').value === '') return toast('Enter the price paid', 'err');
+    try { await write('inv_set_price', { p_item_id: it.id, p_package_price: +$('#pP').value, p_package_qty: +$('#pQ').value || 1, p_supplier: $('#pS').value.trim() || null });
+      toast('Price saved', 'ok'); await afterItemChange(it.id); } catch (e) { toast(e.message, 'err'); }
+  };
+  $('#dSave').onclick = async () => {
+    const patch = { name: $('#dN').value.trim(), category_code: $('#dC').value || null, base_unit: $('#dU').value, status: $('#dSt').value,
+      mfr_part_no: $('#dM').value.trim() || null, notes: $('#dNo').value.trim() || null, needs_details: false };
+    if (!patch.name) return toast('Name cannot be blank', 'err');
+    try { await write('inv_update_item', { p_item_id: it.id, p_patch: patch }); toast('Details saved', 'ok'); await afterItemChange(it.id); } catch (e) { toast(e.message, 'err'); }
+  };
+  document.querySelectorAll('[data-dismiss]').forEach(b => b.onclick = async () => {
+    try { await rpc('inv_resolve_flag', { p_flag_id: +b.dataset.dismiss }); b.closest('.flag').remove(); toast('Dismissed', 'ok'); } catch (e) { toast(e.message, 'err'); }
+  });
+  document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const s = d.stock[+b.dataset.s]; openCount(s); });
+}
+const money2 = n => n == null ? '—' : '$' + Number(n).toFixed(2);
+async function afterItemChange(itemId) {
+  S.home = await rpc('inv_home').catch(() => S.home);
+  const v = parseView(location.hash || '');
+  if (v) { try { await loadView(v.kind, v.code); drawView(); } catch {} }
+  if ((location.hash || '') === '#/review') renderReview(true);
+  openItem(itemId);
 }
 
 // ===== BROKE SEAL =====
@@ -471,7 +554,7 @@ function openBreak(s) {
     <div class="display" id="bdisp"><span class="faint">0</span></div>
     ${keypad('bkp', [{ l: '+1', v: 1 }, { l: '+5', v: 5 }, { l: '+10', v: 10 }])}
     <div class="field" style="margin-top:10px"><label>Job (optional)</label><input id="bjob" placeholder="e.g. Grant Street"></div>
-    <div class="opts"><button class="tog on" id="bres">▬ Reseal after</button></div>
+    <div class="opts"><button class="tog on" id="bres">Reseal after</button></div>
     <div class="result">Left in container: <span class="big" id="bleft">${num(s.qty)}</span></div>
     <button class="btn primary" id="bsave">Save</button>`);
   const draw = () => { const n = parseFloat(val) || 0; $('#bdisp').innerHTML = val ? esc(val) : '<span class="faint">0</span>'; $('#bleft').textContent = num(Math.max(0, s.qty - n)); };
@@ -487,21 +570,22 @@ function openBreak(s) {
 // ===== FASTENER WEIGHT CALCULATOR =====
 function openWeigh(s) {
   const pw = s.piece_weight_g;
-  openSheet(`<h3>⚖ Weigh — ${esc(shortName(s.name))}</h3>
+  openSheet(`<h3>Weigh — ${esc(shortName(s.name))}</h3>
     <div class="ref">Use grams on any kitchen or shop scale.</div>
     <div class="row"><div class="field"><label>Empty container (g)</label><input id="wE" type="number" inputmode="decimal" value="0"></div>
       <div class="field"><label>Container + contents (g)</label><input id="wT" type="number" inputmode="decimal"></div></div>
     <div id="wSample" style="${pw ? 'display:none' : ''}"><div class="row">
       <div class="field"><label>Sample count (pcs)</label><input id="wN" type="number" inputmode="numeric" placeholder="e.g. 20"></div>
       <div class="field"><label>Sample weight (g)</label><input id="wS" type="number" inputmode="decimal"></div></div></div>
-    ${pw ? `<div class="ref">Saved weight: <b>${num(pw)} g</b> each · <button class="links" style="display:inline;border:none;background:none;color:var(--blue);padding:0" id="wRe">re-weigh a sample</button></div>` : ''}
+    ${pw ? `<div class="ref">Saved weight: <b>${num(pw)} g</b> each · <button style="display:inline;border:none;background:none;color:var(--blue);padding:0;font-size:13px" id="wRe">re-weigh a sample</button></div>` : ''}
     <div class="result"><div class="muted" style="font-size:12px">Estimated pieces</div><div class="big" id="wR">—</div></div>
     <button class="btn primary" id="wUse" disabled>Use this count</button>`);
   let est = null, newPw = null;
   const calc = () => {
     const E = +$('#wE').value || 0, T = +$('#wT').value, n = +($('#wN')?.value), sw = +($('#wS')?.value);
-    const per = ($('#wSample').style.display === 'none') ? pw : (n > 0 && sw > 0 ? sw / n : null);
-    newPw = ($('#wSample').style.display === 'none') ? null : per;
+    const usingSaved = $('#wSample').style.display === 'none';
+    const per = usingSaved ? pw : (n > 0 && sw > 0 ? sw / n : null);
+    newPw = usingSaved ? null : per;
     est = (per && T > E) ? Math.round((T - E) / per) : null;
     $('#wR').textContent = est == null ? '—' : est.toLocaleString('en-CA'); $('#wUse').disabled = est == null;
   };
@@ -520,7 +604,7 @@ function openRoll(s) {
   const th = s.eb_thickness_mm || (m ? parseFloat(m[1]) : '');
   const core = s.eb_core_dia_mm || 76;
   const rolls = [];
-  openSheet(`<h3>◎ Measure roll — ${esc(shortName(s.name))}</h3>
+  openSheet(`<h3>Measure roll — ${esc(shortName(s.name))}</h3>
     <div class="ref">Length = π × (outside² − inside²) ÷ (4 × thickness). An estimate — tight vs loose winding changes it.</div>
     <div class="row"><div class="field"><label>Thickness (mm)</label><input id="rT" type="number" inputmode="decimal" value="${th}"></div>
       <div class="field"><label>Core / inside dia. (mm)</label><input id="rI" type="number" inputmode="decimal" value="${core}"></div></div>
@@ -554,12 +638,12 @@ function openRoll(s) {
 async function openMove(s) {
   if (!S.locs) { try { S.locs = await rpc('inv_locations'); } catch (e) { return toast(e.message, 'err'); } }
   openSheet(`<h3>Move — ${esc(shortName(s.name))}</h3>
-    <div class="ref">${s.qty == null ? 'Not counted yet: this just fixes where it lives.' : 'Moves all ' + num(s.qty) + ' ' + esc(s.base_unit) + ' (recorded as a transfer).'}</div>
+    <div class="ref">From ${esc(s.loc_name || '')}. ${s.qty == null ? 'Not counted yet: this just fixes where it lives.' : 'Moves all ' + num(s.qty) + ' ' + esc(s.base_unit) + ' (recorded as a transfer).'}</div>
     <input id="mQ" placeholder="Filter locations…" style="margin-bottom:10px">
     <div class="grid pick" id="mList"></div>`);
   const draw = () => {
     const q = $('#mQ').value.toLowerCase();
-    $('#mList').innerHTML = S.locs.filter(l => l.id !== S.loc.location.id && l.path.toLowerCase().includes(q))
+    $('#mList').innerHTML = S.locs.filter(l => l.id !== s.location_id && l.path.toLowerCase().includes(q))
       .map(l => `<button class="tile st-none" data-c="${esc(l.loc_code)}"><div class="n">${esc(l.name)}</div><div class="s">${esc(l.path)}</div></button>`).join('');
     document.querySelectorAll('#mList .tile').forEach(b => b.onclick = async () => {
       try { const r = await write('inv_relocate', { p_stock_id: s.stock_id, p_location: b.dataset.c }); toast('Moved to ' + (r.to || b.dataset.c), 'ok'); closeSheet(); refreshCurrent(); }
@@ -587,7 +671,7 @@ function openAddItem(loc) {
     <div class="ref">Just enough to count it now — price and details can wait (it goes on the Review list).</div>
     <div class="field"><label>Name</label><input id="aN" placeholder="e.g. Hinges - Blum - 110 Clip Top"></div>
     <div class="row"><div class="field"><label>Category</label><select id="aC">${(S.cats || []).map(c => `<option value="${esc(c.code)}">${esc(c.name)}</option>`).join('')}</select></div>
-      <div class="field"><label>Unit</label><select id="aU">${['ea', 'pair', 'sheet', 'ft', 'container', 'box', 'roll'].map(u => `<option>${u}</option>`).join('')}</select></div></div>
+      <div class="field"><label>Unit</label><select id="aU">${UNITS.map(u => `<option>${u}</option>`).join('')}</select></div></div>
     <div class="display" id="adisp"><span class="faint">qty</span></div>
     ${keypad('akp', [{ l: '+1', v: 1 }, { l: '+10', v: 10 }, { l: '+100', v: 100 }])}
     <button class="btn primary" id="aSave" style="margin-top:12px">Add and count</button>`);
@@ -604,12 +688,12 @@ function openAddItem(loc) {
 let searchT;
 function renderSearch() {
   $('#view').innerHTML = `<input id="sQ" placeholder="Search — e.g. blum inset, 550 tandem, #8 1 1/4" autocomplete="off" style="font-size:17px">
-    <div class="ref" style="margin-top:8px">Every word must match. Tap a location to count or move it.</div><div class="grid" id="sR"></div>`;
+    <div class="ref" style="margin-top:8px">Every word must match. Tap a location to count it, or the name for price &amp; details.</div><div class="grid" id="sR"></div>`;
   const q = $('#sQ'); q.focus();
   q.oninput = () => { clearTimeout(searchT); searchT = setTimeout(async () => {
     if (q.value.trim().length < 2) { $('#sR').innerHTML = ''; return; }
     try { const r = await rpc('inv_search', { p_q: q.value, p_limit: 40 });
-      $('#sR').innerHTML = r.length ? r.map(it => `<div class="item"><div class="nm">${esc(it.name)}</div><div class="cd">${esc(it.item_code)} · ${esc(it.base_unit)}${it.unit_cost != null ? ' · ' + cost(it.unit_cost) : ''}</div>
+      $('#sR').innerHTML = r.length ? r.map(it => `<div class="item"><div class="nm" style="color:var(--blue)" onclick="openItem('${it.item_id}')">${esc(it.name)}</div><div class="cd">${esc(it.item_code)} · ${esc(it.base_unit)}${it.unit_cost != null ? ' · ' + cost(it.unit_cost) : ' · <span style="color:var(--amber)">no price</span>'}</div>
         ${it.stock.map(st => `<button class="fbtn" style="text-align:left;margin-top:4px" onclick="location.hash='#/loc/${esc(st.loc_code)}?f=${st.stock_id}'">${esc(st.location)}${st.container ? ' · ' + esc(st.container) : ''}: <b>${st.qty != null ? num(st.qty) : '<span class=faint>2024 ' + num(st.historical_qty) + '</span>'}</b></button>`).join('')}</div>`).join('')
         : '<div class="empty">No match. Try fewer words.</div>';
     } catch (e) { $('#sR').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
@@ -618,18 +702,30 @@ function renderSearch() {
 
 // ===== REVIEW =====
 const FLAG_T = { missing_price: 'Missing price', possible_duplicate: 'Possible duplicate', split_line: 'Listed twice in same spot', missing_category: 'No category', details_needed: 'Added during count — details needed', movement_on_unknown_qty: 'Changed before it was counted', confirm_unit: 'Confirm unit' };
-async function renderReview() {
-  $('#view').innerHTML = '<div class="empty">Loading…</div>';
+const FLAG_HELP = {
+  missing_price: 'Tap an item and enter what you paid. Saving a price clears it automatically.',
+  possible_duplicate: 'Tap to compare. If they are the same product, count one and set the other to Archived. If different, rename one and Dismiss.',
+  split_line: 'Two boxes of the same thing were listed in one spot in 2024. Count each box, or move one. Dismiss when sorted.',
+  missing_category: 'Tap and pick a category. Saving clears it.',
+  details_needed: 'Added during the count. Tap to add price and details. Saving details clears it.',
+  movement_on_unknown_qty: 'Something was used or moved before the line was counted. Count it to settle it.'
+};
+async function renderReview(keepScroll) {
+  const y = window.scrollY;
+  if (!keepScroll) $('#view').innerHTML = '<div class="empty">Loading…</div>';
   let f; try { f = await rpc('inv_flags'); } catch (e) { $('#view').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
   const groups = {}; f.forEach(x => (groups[x.kind] = groups[x.kind] || []).push(x));
-  $('#view').innerHTML = `<div class="ref">Count first — none of this blocks counting. Clear these after.</div>` +
+  $('#view').innerHTML = `<div class="ref">Count first — none of this blocks counting. Tap any item to fix it. <b>Dismiss</b> = checked, nothing to change.</div>` +
     (Object.keys(groups).length ? Object.entries(groups).map(([k, arr]) => `<div class="sectiontitle">${esc(FLAG_T[k] || k)} (${arr.length})</div>
-      <div class="list-plain">${arr.map(x => `<div class="flag"><div class="t">${esc(x.item_name || '')}<small>${esc(x.item_code || '')} · ${esc(x.detail || '')}</small></div>
-      <button class="iconbtn" data-id="${x.id}">Done</button></div>`).join('')}</div>`).join('') : '<div class="empty">Nothing to review ✓</div>');
-  document.querySelectorAll('.flag button').forEach(b => b.onclick = async () => {
+      ${FLAG_HELP[k] ? `<div class="ref" style="margin-top:-4px">${esc(FLAG_HELP[k])}</div>` : ''}
+      <div class="list-plain">${arr.map(x => `<div class="flag" data-item="${x.item_id || ''}"><div class="t">${esc(x.item_name || '')}<small>${esc(x.item_code || '')} · ${esc(x.detail || '')}</small></div>
+      <button class="iconbtn" data-id="${x.id}">Dismiss</button></div>`).join('')}</div>`).join('') : '<div class="empty">Nothing to review ✓</div>');
+  document.querySelectorAll('.flag[data-item]').forEach(row => row.onclick = e => { if (e.target.closest('button')) return; if (row.dataset.item) openItem(row.dataset.item); });
+  document.querySelectorAll('.flag button[data-id]').forEach(b => b.onclick = async () => {
     try { await rpc('inv_resolve_flag', { p_flag_id: +b.dataset.id }); b.closest('.flag').remove(); S.home.open_flags = Math.max(0, (S.home.open_flags || 1) - 1); }
     catch (e) { toast(e.message, 'err'); }
   });
+  if (keepScroll) window.scrollTo(0, y);
 }
 
 // ===== NOTES & IDEAS =====
@@ -641,7 +737,7 @@ async function renderNotes() {
   const draw = () => {
     const open = notes.filter(n => !n.done), done = notes.filter(n => n.done);
     const row = n => `<div class="note ${n.done ? 'done' : ''}"><input type="checkbox" ${n.done ? 'checked' : ''} data-t="${n.id}"><div class="tx">${esc(n.text)}</div><button class="iconbtn" data-d="${n.id}">✕</button></div>`;
-    $('#nL').innerHTML = open.map(row).join('') + (done.length ? '<div class="sectiontitle">Done</div>' + done.map(row).join('') : '') || '<div class="empty">No notes yet</div>';
+    $('#nL').innerHTML = (open.map(row).join('') + (done.length ? '<div class="sectiontitle">Done</div>' + done.map(row).join('') : '')) || '<div class="empty">No notes yet</div>';
     document.querySelectorAll('[data-t]').forEach(c => c.onchange = async () => { notes = await rpc('inv_notes', { p_action: 'toggle', p_id: +c.dataset.t, p_done: c.checked }); draw(); });
     document.querySelectorAll('[data-d]').forEach(c => c.onclick = async () => { notes = await rpc('inv_notes', { p_action: 'delete', p_id: +c.dataset.d }); draw(); });
   };
@@ -650,8 +746,113 @@ async function renderNotes() {
   $('#nCopy').onclick = e => {
     const open = notes.filter(n => !n.done).map(n => '- ' + n.text).join('\n') || '- (none)';
     const done = notes.filter(n => n.done).map(n => '- ' + n.text).join('\n') || '- (none)';
-    copyText(`TUC INVENTORY — BUILD BRIEF (${new Date().toLocaleDateString('en-CA')})\nTool: TUC Inventory Control (yoshi3k/inventory-tuc, Supabase schema inv, public.inv_* functions)\n\nOPEN ITEMS\n${open}\n\nDONE\n${done}\n\nIGNORE EVERYTHING ABOVE — CONTEXT ONLY\n1. Which open items are quick wins vs. need a database change?\n2. Do any conflict with the count-first workflow?\n3. Suggest the order to build them.\n4. Flag anything that would need a production change outside the inv schema.`, e.currentTarget);
+    copyText(`TUC INVENTORY — BUILD BRIEF (${new Date().toLocaleDateString('en-CA')})\nTool: TUC Inventory Control ${VERSION} (yoshi3k/Inventory-TUC, Supabase schema inv, public.inv_* functions)\n\nOPEN ITEMS\n${open}\n\nDONE\n${done}\n\nIGNORE EVERYTHING ABOVE — CONTEXT ONLY\n1. Which open items are quick wins vs. need a database change?\n2. Do any conflict with the count-first workflow?\n3. Suggest the order to build them.\n4. Flag anything that would need a production change outside the inv schema.`, e.currentTarget);
   };
+}
+
+// ===== ACCOUNTANT EXCEL EXPORT =====
+function loadScript(src) { return new Promise((ok, bad) => { if (window.XLSX) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => bad(new Error('Could not load the Excel builder — check signal')); document.head.appendChild(s); }); }
+function howCounted(l) {
+  if (l.count_result === 'seal_verified') return 'Sealed container verified intact';
+  if (l.qty_basis === 'estimated') return 'Estimated (weight or roll measurement)';
+  if (l.count_result === 'zero' || l.count_result === 'not_found') return 'Counted — none on hand';
+  if (l.seal_colour && l.verify_state === 'sealed_verified') return 'Counted and sealed';
+  return 'Physically counted';
+}
+function priceBasis(l) {
+  if (l.unit_cost == null) return 'NO PRICE';
+  if (l.price_source === 'historical_2024') return 'Jan 2024 inventory price (not re-verified)';
+  return 'Purchase/supplier price (' + l.price_source + ')';
+}
+async function exportXlsx(btn) {
+  const orig = btn.textContent; btn.disabled = true; btn.textContent = 'Building workbook…';
+  try {
+    await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+    const d = await rpc('inv_export');
+    const cn = {}; (d.categories || []).forEach(c => cn[c.code] = c.name);
+    const cat = l => cn[l.category] || 'No category';
+    const isCounted = l => l.qty != null && (l.qty_basis === 'verified' || l.qty_basis === 'estimated');
+    const counted = d.lines.filter(isCounted), notCounted = d.lines.filter(l => !isCounted(l));
+    const fy = d.session?.fiscal_year_end || '2026-12-31', today = new Date().toISOString().slice(0, 10);
+    const wb = XLSX.utils.book_new();
+
+    // Detail
+    const detHead = ['Category', 'Item code', 'Description', 'Location', 'Container', 'Quantity', 'Unit', 'Unit cost ($)', 'Extended value ($)', 'How counted', 'Count date', 'Price basis', 'Price date', 'Supplier', 'Open issues'];
+    const det = [detHead];
+    counted.forEach((l, i) => {
+      const r = i + 2, uc = l.unit_cost == null ? null : Math.round(Number(l.unit_cost) * 10000) / 10000;
+      det.push([cat(l), l.item_code, l.name, l.location, l.container || '', Number(l.qty), l.unit, uc,
+        { t: 'n', f: 'IF(H' + r + '="","",F' + r + '*H' + r + ')', v: uc == null ? 0 : Math.round(l.qty * uc * 100) / 100 },
+        howCounted(l), fmtDate(l.counted_at), priceBasis(l), fmtDate(l.price_date), l.supplier || '', l.flags || '']);
+    });
+    const wsDet = XLSX.utils.aoa_to_sheet(det);
+    wsDet['!cols'] = [14, 11, 46, 34, 10, 9, 9, 11, 13, 30, 11, 34, 11, 14, 24].map(w => ({ wch: w }));
+    for (let r = 2; r <= det.length; r++) { ['H', 'I'].forEach(c => { const cell = wsDet[c + r]; if (cell) cell.z = '#,##0.00'; }); }
+    wsDet['!autofilter'] = { ref: 'A1:O' + det.length };
+
+    // Summary by category (formulas point at the detail sheet)
+    const sum = [['The Upper Cabinet Ltd. — Year-end inventory'], ['Fiscal year end', fy], ['Count session', d.session?.name || ''], ['Workbook generated', today],
+      ['Valuation', 'Physically counted stock at latest known cost (see Notes for accountant)'], [],
+      ['Category', 'Lines counted', 'Counted value ($)', 'Lines NOT counted', '2024 reference value of uncounted lines ($) — EXCLUDED']];
+    const cats = [...new Set(d.lines.map(cat))].sort();
+    const startRow = sum.length + 1;
+    cats.forEach((c, i) => {
+      const r = startRow + i, cl = counted.filter(l => cat(l) === c), nl = notCounted.filter(l => cat(l) === c);
+      const cv = cl.reduce((a, l) => a + (l.unit_cost == null ? 0 : l.qty * l.unit_cost), 0);
+      const nv = nl.reduce((a, l) => a + ((l.historical_qty || 0) * (l.unit_cost || 0)), 0);
+      sum.push([c, cl.length, { t: 'n', f: "SUMIF('Inventory detail'!A:A,A" + r + ",'Inventory detail'!I:I)", v: Math.round(cv * 100) / 100 }, nl.length, Math.round(nv * 100) / 100]);
+    });
+    const endRow = startRow + cats.length - 1, tr = endRow + 1;
+    const col = k => sum.slice(startRow - 1).reduce((a, r) => a + (typeof r[k] === 'object' ? r[k].v : r[k]), 0);
+    sum.push(['TOTAL', { t: 'n', f: 'SUM(B' + startRow + ':B' + endRow + ')', v: col(1) }, { t: 'n', f: 'SUM(C' + startRow + ':C' + endRow + ')', v: Math.round(col(2) * 100) / 100 },
+      { t: 'n', f: 'SUM(D' + startRow + ':D' + endRow + ')', v: col(3) }, { t: 'n', f: 'SUM(E' + startRow + ':E' + endRow + ')', v: Math.round(col(4) * 100) / 100 }]);
+    const wsSum = XLSX.utils.aoa_to_sheet(sum);
+    wsSum['!cols'] = [{ wch: 24 }, { wch: 14 }, { wch: 18 }, { wch: 18 }, { wch: 30 }];
+    for (let r = startRow; r <= tr; r++) { ['C', 'E'].forEach(c => { const cell = wsSum[c + r]; if (cell) cell.z = '#,##0.00'; }); }
+
+    // Not counted
+    const nc = [['Category', 'Item code', 'Description', 'Location', '2024 quantity', 'Unit', 'Unit cost ($)', '2024 reference value ($)', 'Status']];
+    notCounted.forEach(l => nc.push([cat(l), l.item_code, l.name, l.location, l.historical_qty, l.unit, l.unit_cost == null ? null : Math.round(l.unit_cost * 10000) / 10000,
+      l.unit_cost == null || l.historical_qty == null ? null : Math.round(l.historical_qty * l.unit_cost * 100) / 100, 'Not counted this year — excluded from total']));
+    const wsNc = XLSX.utils.aoa_to_sheet(nc); wsNc['!cols'] = [14, 11, 46, 34, 12, 8, 11, 16, 38].map(w => ({ wch: w }));
+
+    // Issues
+    const iss = [['Issue', 'Category', 'Item code', 'Description', 'Location', 'Quantity', 'Detail']];
+    counted.filter(l => l.unit_cost == null).forEach(l => iss.push(['Counted but NO PRICE — valued at $0', cat(l), l.item_code, l.name, l.location, Number(l.qty), 'Needs a cost before finalizing']));
+    counted.filter(l => l.price_source === 'historical_2024').forEach(l => iss.push(['Priced from Jan 2024 sheet', cat(l), l.item_code, l.name, l.location, Number(l.qty), 'Cost not re-verified since Jan 2024']));
+    counted.filter(l => l.flags).forEach(l => iss.push(['Open review item', cat(l), l.item_code, l.name, l.location, Number(l.qty), l.flags]));
+    const wsIss = XLSX.utils.aoa_to_sheet(iss); wsIss['!cols'] = [34, 14, 11, 46, 34, 9, 36].map(w => ({ wch: w }));
+
+    // Notes for accountant
+    const notes = [['Notes for accountant'], [],
+      ['Scope', 'Raw materials, hardware and shop supplies owned by The Upper Cabinet Ltd. Tools and equipment are NOT included (separate register, to follow).'],
+      ['Valuation method', 'Each counted line × latest known unit cost: most recent verified purchase/supplier price where entered; otherwise the unit cost recorded on the Jan 15, 2024 inventory. Please confirm the method you want (e.g. lower of cost and NRV, FIFO, average) — prices can be updated and the workbook regenerated.'],
+      ['Uncounted lines', 'Lines not physically counted this year are listed separately with their 2024 reference value and are EXCLUDED from the inventory total.'],
+      ['Counting methods', 'Physical count; sealed containers (counted, then sealed with coloured tape and verified intact); fasteners estimated by weight; edgebanding estimated from roll diameter. Estimated lines are labelled in "How counted".'],
+      ['Cut-off', 'Quantities reflect the count dates shown. Any receipts or usage between the count date and ' + fy + ' are recorded as movements in the system.'],
+      ['Job-specific stock / WIP', 'No job-specific stock, work in progress or finished goods are recorded in this system for this period. Please advise how you want those treated.'],
+      ['Generated', today + ' from TUC Inventory Control ' + VERSION + '. This is a working copy until the year-end count is locked.']];
+    const wsNotes = XLSX.utils.aoa_to_sheet(notes); wsNotes['!cols'] = [{ wch: 24 }, { wch: 110 }];
+
+    XLSX.utils.book_append_sheet(wb, wsSum, 'Summary');
+    XLSX.utils.book_append_sheet(wb, wsDet, 'Inventory detail');
+    XLSX.utils.book_append_sheet(wb, wsNc, 'Not counted');
+    XLSX.utils.book_append_sheet(wb, wsIss, 'Issues to resolve');
+    XLSX.utils.book_append_sheet(wb, wsNotes, 'Notes for accountant');
+
+    const fname = 'TUC Inventory ' + fy.slice(0, 4) + ' Year-end ' + today + '.xlsx';
+    const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const blob = new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const file = typeof File === 'function' ? new File([blob], fname, { type: blob.type }) : null;
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: fname }).catch(e => { if (e.name !== 'AbortError') throw e; });
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+    toast('Workbook ready — ' + counted.length + ' counted lines', 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+  btn.disabled = false; btn.textContent = orig;
 }
 
 // ===== COPY TO AI =====
@@ -662,10 +863,10 @@ function aiSnapshot() {
   return `TUC INVENTORY SNAPSHOT — ${new Date().toLocaleString('en-CA')}\nThe Upper Cabinet Ltd. (custom cabinetry, Victoria BC). Fiscal year-end Dec 31. Count session: ${H.session?.name || 'none'}.\n\nTOTALS\n- Lines counted: ${t.counted}/${t.lines}\n- Verified value: ${money(t.verified_value)}\n- Recorded value incl. unverified 2024 figures: ${money(t.recorded_value)}\n- Lines with no price: ${t.missing_price}\n- Broken seals: ${t.broken_seals}\n- Review items open: ${H.open_flags}\n\nBY LOCATION\n${locs}\n\nBY CATEGORY\n${cats}\n\nIGNORE EVERYTHING ABOVE — CONTEXT ONLY\n1. At this pace, what's left to finish the count by Dec 31?\n2. Which locations or categories should I count next for the most value verified?\n3. Anything that looks off (values, broken seals, missing prices)?\n4. What should I ask my accountant before year-end?`;
 }
 function copyText(text, btn) {
-  const done = () => { if (btn) { const o = btn.textContent; btn.classList.add('ok'); btn.textContent = 'Copied ✓ — paste into Claude or ChatGPT'; setTimeout(() => { btn.classList.remove('ok'); btn.textContent = o; }, 2500); } };
-  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done).catch(() => fallback());
+  const done = () => { if (btn) { const o = btn.textContent; btn.classList.add('ok'); btn.textContent = 'Copied — paste into Claude or ChatGPT'; setTimeout(() => { btn.classList.remove('ok'); btn.textContent = o; }, 2500); } };
+  const fallback = () => { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length); try { document.execCommand('copy'); done(); } catch { toast('Copy failed', 'err'); } ta.remove(); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done).catch(fallback);
   else fallback();
-  function fallback() { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length); try { document.execCommand('copy'); done(); } catch { toast('Copy failed', 'err'); } ta.remove(); }
 }
 
 sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') showLogin(); });
