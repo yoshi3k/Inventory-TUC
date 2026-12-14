@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TUC Inventory">
 <meta name="theme-color" content="#0f0f0f">
-<title>TUC Inventory v1.5</title>
+<title>TUC Inventory v1.6</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="manifest" href="data:application/json;charset=utf-8,%7B%22name%22%3A%22TUC%20Inventory%22%2C%22short_name%22%3A%22Inventory%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f0f0f%22%2C%22theme_color%22%3A%22%230f0f0f%22%2C%22start_url%22%3A%22.%22%7D">
@@ -85,6 +85,9 @@ header.top .iconbtn{flex-shrink:0}
 .rowitem .l{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .rowitem .r{flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right}
 .rowitem .q{margin-top:0}
+.locl{color:var(--text);font-weight:600;font-size:13px}
+.filters.places{margin-top:-2px}
+.filters.places .fbtn{font-size:13px;padding:6px 12px}
 .item.done .q{color:var(--green)}
 .item.broken{border-color:var(--red)}
 .chip{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:20px;background:var(--surface2);color:var(--muted);border:1px solid var(--border2);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
@@ -196,7 +199,7 @@ nav.bottom button.on{color:var(--amber)}
 // ===== config (publishable key only — data is protected by member-only database functions) =====
 const SB_URL = 'https://uvzgmtcuvalhforgldqd.supabase.co';
 const SB_KEY = 'sb_publishable_zjsQdGCXsyz7KxfASbDPMQ_itWixah0';
-const APP_VER = '1.5';
+const APP_VER = '1.6';
 const VERSION = 'v' + APP_VER + ' · 2026-12-13';
 const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'tuc-inv-auth' } });
 
@@ -256,6 +259,13 @@ window.addEventListener('online', flush); setInterval(flush, 30000);
 // S.view = { kind: 'loc' | 'cat', code, title, crumb, codeLabel, stock, children, locId }
 const S = { home: null, locs: null, cats: null, view: null, filter: 'todo', session: null };
 const locById = id => (S.home?.locations || []).find(l => l.id === id);
+// Which place a location belongs to for filtering: climb to the child of the site (e.g. Toolbox 10 → Toolboxes; Shop shelves stays; Trailer stays)
+function placeOf(locId) {
+  const locs = S.home?.locations || [], byId = {}; locs.forEach(l => byId[l.id] = l);
+  let l = byId[locId]; if (!l) return 'Other';
+  while (l.parent_id && byId[l.parent_id] && byId[l.parent_id].kind !== 'site') l = byId[l.parent_id];
+  return l.name.replace(' — locate during count', '').replace(' (2024 list)', '');
+}
 const catName = code => (S.cats || []).find(c => c.code === code)?.name || code || 'No category';
 
 // ===== auth gate: nothing loads until signed in =====
@@ -486,11 +496,16 @@ function stockQtyLine(s) {
 }
 const TAPE = { red: '#e05252', blue: '#4e9eff', green: '#52c97f', yellow: '#f5d723', orange: '#f5a623' };
 function drawView() {
-  const V = S.view, all = V.stock;
+  const V = S.view, allLines = V.stock;
   const viewKey = V.kind + ':' + V.code, keepY = S.lastDrawn === viewKey ? window.scrollY : 0;
+  if (S.lastDrawn !== viewKey) S.place = 'all';
   S.lastDrawn = viewKey;
-  const todo = all.filter(s => !s.counted), done = all.filter(s => s.counted);
-  const shown = S.filter === 'todo' ? todo : S.filter === 'done' ? done : all;
+  const isCatV = V.kind === 'cat';
+  const places = {}; if (isCatV) allLines.forEach(s => { s.place = placeOf(s.location_id); places[s.place] = (places[s.place] || 0) + 1; });
+  if (!isCatV || !places[S.place]) S.place = 'all';
+  const all = allLines, inPlace = s => S.place === 'all' || s.place === S.place;
+  const todo = all.filter(s => !s.counted && inPlace(s)), done = all.filter(s => s.counted && inPlace(s));
+  const shown = S.filter === 'todo' ? todo : S.filter === 'done' ? done : all.filter(inPlace);
   const kids = (V.children || []).map(c => locById(c.id) || Object.assign({ lines: 0, counted: 0 }, c));
   const isCat = V.kind === 'cat';
   $('#view').innerHTML = `
@@ -501,10 +516,13 @@ function drawView() {
     ${all.length ? `<div class="filters">
       <button class="fbtn ${S.filter === 'todo' ? 'on' : ''}" data-f="todo">To count (${todo.length})</button>
       <button class="fbtn ${S.filter === 'done' ? 'on' : ''}" data-f="done">Counted (${done.length})</button>
-      <button class="fbtn ${S.filter === 'all' ? 'on' : ''}" data-f="all">All (${all.length})</button></div>` : `<div class="sectiontitle">Items</div>`}
+      <button class="fbtn ${S.filter === 'all' ? 'on' : ''}" data-f="all">All (${todo.length + done.length})</button></div>` : `<div class="sectiontitle">Items</div>`}
+    ${isCat && Object.keys(places).length > 1 ? `<div class="filters places">
+      <button class="fbtn ${S.place === 'all' ? 'on' : ''}" data-p="all">All places</button>
+      ${Object.keys(places).sort().map(p => `<button class="fbtn ${S.place === p ? 'on' : ''}" data-p="${esc(p)}">${esc(p)} (${places[p]})</button>`).join('')}</div>` : ''}
     ${isCat ? `<div class="rowlist">${shown.map(s => `<button class="item rowitem ${s.counted ? 'done' : ''} ${s.verify_state === 'seal_broken' ? 'broken' : ''}" data-i="${all.indexOf(s)}">
         <div class="l"><div class="nm">${esc(s.name)}${s.container ? ' <span class="muted">· ' + esc(s.container) + '</span>' : ''}</div>
-          <div class="cd">${esc(s.loc_name)} · ${esc(s.item_code)}${s.unit_cost == null ? ' · <span style="color:var(--amber)">no price</span>' : ''}</div></div>
+          <div class="cd"><span class="locl">${esc(s.loc_name)}</span> · ${esc(s.item_code)}${s.unit_cost == null ? ' · <span style="color:var(--amber)">no price</span>' : ''}</div></div>
         <div class="r">${stockStatus(s)}<div class="q">${stockQtyLine(s)}</div></div></button>`).join('')}</div>` : ''}
     <div class="grid" ${isCat ? 'style="display:none"' : ''}>
       ${isCat ? '' : shown.map(s => `<button class="item ${s.counted ? 'done' : ''} ${s.verify_state === 'seal_broken' ? 'broken' : ''}" data-i="${all.indexOf(s)}">
@@ -515,7 +533,8 @@ function drawView() {
       ${isCat ? '' : '<button class="tile" style="border-left-color:var(--blue);justify-content:center;align-items:center;color:var(--blue)" id="addHere">＋ Add an item that\'s not listed</button>'}
     </div>
     ${!shown.length && all.length ? '<div class="empty">' + (S.filter === 'todo' ? 'Everything here is counted ✓' : 'Nothing here yet') + '</div>' : ''}`;
-  document.querySelectorAll('.fbtn').forEach(b => b.onclick = () => { S.filter = b.dataset.f; drawView(); });
+  document.querySelectorAll('.fbtn[data-f]').forEach(b => b.onclick = () => { S.filter = b.dataset.f; drawView(); });
+  document.querySelectorAll('.fbtn[data-p]').forEach(b => b.onclick = () => { S.place = b.dataset.p; drawView(); });
   document.querySelectorAll('.item').forEach(b => b.onclick = () => openCount(all[+b.dataset.i]));
   if (!isCat) $('#addHere').onclick = () => openAddItem({ name: V.title, loc_code: V.codeLabel });
   if (keepY) window.scrollTo(0, keepY);
