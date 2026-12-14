@@ -7,9 +7,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TUC Inventory">
 <meta name="theme-color" content="#0f0f0f">
-<title>TUC Inventory v1.3</title>
+<title>TUC Inventory v1.4</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
+<link rel="manifest" href="data:application/json;charset=utf-8,%7B%22name%22%3A%22TUC%20Inventory%22%2C%22short_name%22%3A%22Inventory%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f0f0f%22%2C%22theme_color%22%3A%22%230f0f0f%22%2C%22start_url%22%3A%22.%22%7D">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -22,7 +23,21 @@
   --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;-webkit-text-size-adjust:100%}
+.mono,.stat .v,.display,.item .q,.result .big,.tile .s{font-variant-numeric:tabular-nums}
+button,.tile,.item,.sectiontitle,nav.bottom{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hdr-sub{display:block;font-family:'DM Sans';font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.sync-pill{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:20px;border:1px solid;white-space:nowrap}
+.sync-pill.synced{color:var(--green);border-color:rgba(82,201,127,.3);background:rgba(82,201,127,.06)}
+.sync-pill.saving{color:var(--amber);border-color:rgba(245,166,35,.3);background:rgba(245,166,35,.06)}
+.sync-pill.error{color:var(--red);border-color:rgba(224,82,82,.3);background:rgba(224,82,82,.06)}
+.sync-pill.offline{color:var(--muted);border-color:var(--border);background:transparent}
+.sectiontitle.coll{cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.sectiontitle.coll::after{content:'\25BE';font-family:'DM Sans';font-size:13px;transition:transform .15s}
+.sectiontitle.coll.closed::after{transform:rotate(-90deg)}
+.toast.act{pointer-events:auto;display:flex;gap:14px;align-items:center}
+.toast .tbtn{background:none;border:1px solid var(--amber);color:var(--amber);border-radius:8px;padding:5px 10px;font-weight:700;font-size:13px}
+.backupline{font-size:12px;color:var(--muted);margin:4px 2px 0}
 body{padding-bottom:calc(72px + var(--safe-b))}
 button{font-family:inherit;color:inherit;cursor:pointer}
 input,select,textarea{font-family:inherit;font-size:16px;color:var(--text);background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:12px;width:100%}
@@ -32,8 +47,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amber)}
 .muted{color:var(--muted)}.faint{color:var(--faint)}
 .wrap{max-width:900px;margin:0 auto;padding:12px 14px}
 header.top{display:flex;align-items:center;gap:10px;padding:max(8px, calc(var(--safe-t) - 6px)) 14px 8px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(15,15,15,.96);backdrop-filter:blur(8px);z-index:20}
-header.top .title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.06em;color:var(--amber);flex:1;line-height:1}
-header.top .title small{display:block;font-family:'DM Sans';font-size:11px;letter-spacing:0;color:var(--muted)}
+header.top .title{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:.06em;color:var(--amber);flex:1;min-width:0;line-height:1;white-space:nowrap;overflow:hidden}
+header.top .hdr-sub{overflow:hidden;text-overflow:ellipsis}
+header.top .iconbtn{flex-shrink:0}
+
 .iconbtn{background:var(--surface);border:1px solid var(--border);border-radius:10px;height:38px;min-width:38px;padding:0 10px;font-size:14px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px}
 .progress{height:8px;background:var(--surface2);border-radius:8px;overflow:hidden}
@@ -116,7 +133,7 @@ nav.bottom button.on{color:var(--amber)}
 .field{margin-bottom:10px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
 .result{background:var(--surface2);border-radius:12px;padding:12px;text-align:center;margin:10px 0}
 .result .big{font-family:'DM Mono';font-size:30px;color:var(--amber)}
-.toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:#222;border:1px solid var(--border2);padding:10px 16px;border-radius:12px;z-index:80;font-size:14px;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;left:50%;top:calc(max(8px, var(--safe-t) - 6px) + 64px);transform:translateX(-50%);background:#222;border:1px solid var(--border2);padding:10px 16px;border-radius:12px;z-index:80;font-size:14px;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}.toast.err{border-color:var(--red);color:#ffb3b3}.toast.ok{border-color:var(--green)}
 .login{max-width:380px;margin:12vh auto 0;padding:calc(20px + var(--safe-t)) 20px 20px}
 .login .logo{font-family:'Bebas Neue';font-size:44px;color:var(--amber);letter-spacing:.06em;text-align:center;line-height:1}
@@ -150,10 +167,11 @@ nav.bottom button.on{color:var(--amber)}
 </div>
 
 <div id="app" style="display:none">
-  <div class="syncbar" id="syncbar"></div>
-  <header class="top">
+    <header class="top">
     <button class="iconbtn" id="backBtn" style="display:none">‹</button>
-    <div class="title">TUC Inventory<small id="sessLabel">—</small></div>
+    <div class="title">TUC Inventory<span class="hdr-sub" id="sessLabel">—</span></div>
+    <button class="iconbtn" id="undoBtn" style="display:none" title="Undo last count">Undo</button>
+    <span class="sync-pill synced" id="syncPill">Synced</span>
     <button class="iconbtn" id="refreshBtn" title="Refresh">↻</button>
   </header>
   <main class="wrap" id="view"></main>
@@ -173,7 +191,7 @@ nav.bottom button.on{color:var(--amber)}
 // ===== config (publishable key only — data is protected by member-only database functions) =====
 const SB_URL = 'https://uvzgmtcuvalhforgldqd.supabase.co';
 const SB_KEY = 'sb_publishable_zjsQdGCXsyz7KxfASbDPMQ_itWixah0';
-const APP_VER = '1.3';
+const APP_VER = '1.4';
 const VERSION = 'v' + APP_VER + ' · 2026-12-13';
 const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'tuc-inv-auth' } });
 
@@ -190,23 +208,32 @@ function toast(msg, kind = '') { const t = $('#toast'); t.textContent = msg; t.c
 const shortName = n => String(n).replace(/^(Hardware\s*-\s*|Drawer Slides\s*-\s*|Edgebanding\s*-\s*|Material\s*-\s*|Screws\s*-\s*)/i, m => m.trim().replace(/\s*-\s*$/, '') + ' · ');
 const UNITS = ['ea', 'pair', 'sheet', 'ft', 'container', 'box', 'roll', 'lb', 'set'];
 
-async function rpc(fn, args) {
-  const { data, error } = await sb.rpc(fn, args || {});
-  if (error) throw new Error(error.message);
-  return data;
+// Requests give up after a few seconds on bad signal (ti fetchWithTimeout pattern) so writes fall to the outbox.
+async function rpc(fn, args, ms) {
+  const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), ms || 15000);
+  try {
+    const { data, error } = await sb.rpc(fn, args || {}).abortSignal(ctrl.signal);
+    if (error) throw new Error(error.message || 'Request failed');
+    return data;
+  } catch (e) { if (e.name === 'AbortError') throw new Error('Network timed out'); throw e; }
+  finally { clearTimeout(t); }
 }
+// Sync pill (ti/hc pattern): Synced 9:52 pm · Saving… · Offline · Sync error
+function setPill(state, label) { const p = $('#syncPill'); if (p) { p.className = 'sync-pill ' + state; p.textContent = label; } }
+const nowTime = () => { const d = new Date(), h = d.getHours() % 12 || 12; return h + ':' + String(d.getMinutes()).padStart(2, '0'); };
 // Writes carry an idempotency key; if the network drops they wait in an outbox and retry safely.
 const QKEY = 'tuc-inv-outbox';
 const outbox = () => { try { return JSON.parse(localStorage.getItem(QKEY) || '[]'); } catch { return []; } };
 const saveOutbox = q => { try { localStorage.setItem(QKEY, JSON.stringify(q)); } catch {} updateSync(); };
-function updateSync() { const n = outbox().length, b = $('#syncbar'); if (!b) return; b.style.display = n ? 'block' : 'none'; b.textContent = n + ' change' + (n > 1 ? 's' : '') + ' waiting to sync…'; }
-const isNet = e => /fetch|network|load failed|timed out/i.test(e.message || '') || !navigator.onLine;
+function updateSync() { const n = outbox().length; if (n) setPill('offline', 'Offline · ' + n + ' waiting'); }
+const isNet = e => /fetch|network|load failed|timed out|abort/i.test(e.message || '') || !navigator.onLine;
 async function write(fn, args) {
   args = Object.assign({ p_key: uid() }, args);
-  try { return await rpc(fn, args); }
+  setPill('saving', 'Saving…');
+  try { const r = await rpc(fn, args, 10000); setPill('synced', 'Synced ' + nowTime()); return r; }
   catch (e) {
     if (isNet(e)) { const q = outbox(); q.push({ fn, args }); saveOutbox(q); toast('No signal — saved on phone, will sync'); return { queued: true }; }
-    throw e;
+    setPill('error', 'Sync error'); throw e;
   }
 }
 async function flush() {
@@ -216,7 +243,7 @@ async function flush() {
     try { await rpc(op.fn, op.args); }
     catch (e) { if (isNet(e)) keep.push(op); else toast('A saved change failed: ' + e.message, 'err'); }
   }
-  saveOutbox(keep); if (!keep.length) { toast('Synced', 'ok'); refreshCurrent(); }
+  saveOutbox(keep); if (!keep.length) { setPill('synced', 'Synced ' + nowTime()); toast('Synced', 'ok'); refreshCurrent(); }
 }
 window.addEventListener('online', flush); setInterval(flush, 30000);
 
@@ -249,9 +276,12 @@ async function initApp() {
     [S.home, S.cats] = await Promise.all([rpc('inv_home'), rpc('inv_categories')]);
   } catch (e) {
     if (/not authorised/i.test(e.message)) { $('#view').innerHTML = '<div class="empty">This login is not set up for inventory yet.<br><br><button class="btn ghost" onclick="signOut()">Sign out</button></div>'; return; }
-    $('#view').innerHTML = '<div class="empty">Could not load: ' + esc(e.message) + '</div>'; return;
+    $('#view').innerHTML = '<div class="card" style="margin-top:20px"><div class="h" style="font-size:24px;color:var(--amber)">TUC Inventory — Load Error</div><p class="muted">' + esc(e.message) + '</p><button class="btn primary" onclick="location.reload()">Reload</button></div>';
+    setPill('error', 'Offline'); return;
   }
+  setPill('synced', 'Synced ' + nowTime());
   updateSync(); flush();
+  runBackup(false); setInterval(() => runBackup(false), 2 * 60 * 60 * 1000);
   window.addEventListener('hashchange', route); route();
 }
 async function signOut() { await sb.auth.signOut(); location.hash = ''; location.reload(); }
@@ -268,7 +298,7 @@ function parseView(h) {
 async function route() {
   closeSheet();
   const h = location.hash || '#/';
-  const sess = S.home?.session; $('#sessLabel').textContent = (sess ? sess.name + ' · count open' : 'No open count') + ' · v' + APP_VER;
+  const sess = S.home?.session; $('#sessLabel').textContent = new Date().toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + (sess ? sess.name : 'No open count') + ' · v' + APP_VER;
   const v = parseView(h);
   $('#backBtn').style.display = v ? 'block' : 'none';
   window.scrollTo(0, 0);
@@ -286,6 +316,70 @@ async function refreshCurrent(showToast) {
   else if (h === '#/review') renderReview();
   if (showToast) toast('Updated');
 }
+
+// ===== COLLAPSIBLE SECTIONS (ca pattern), remembered on this phone =====
+const COLL_KEY = 'tuc-inv-collapsed';
+const collapsed = () => { try { return JSON.parse(localStorage.getItem(COLL_KEY) || '{}'); } catch { return {}; } };
+const secHead = (id, label) => `<div class="sectiontitle coll ${collapsed()[id] ? 'closed' : ''}" data-sec="${id}">${esc(label)}</div>`;
+function bindSections() {
+  const c = collapsed();
+  document.querySelectorAll('[data-body]').forEach(b => { b.style.display = c[b.dataset.body] ? 'none' : ''; });
+  document.querySelectorAll('.sectiontitle.coll').forEach(h => h.onclick = () => {
+    const st = collapsed(); st[h.dataset.sec] = !st[h.dataset.sec];
+    try { localStorage.setItem(COLL_KEY, JSON.stringify(st)); } catch {}
+    h.classList.toggle('closed', !!st[h.dataset.sec]);
+    const body = document.querySelector('[data-body="' + h.dataset.sec + '"]'); if (body) body.style.display = st[h.dataset.sec] ? 'none' : '';
+  });
+}
+
+// ===== BACKUPS (suite standard: on open + every 2h, keep 7) =====
+let lastBackup = null;
+function backupText() {
+  if (!lastBackup) return 'Backups: automatic on open and every 2 hours, last 7 kept.';
+  return 'Last backup ' + new Date(lastBackup.last).toLocaleString('en-CA', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' · ' + lastBackup.kept + ' of 7 kept';
+}
+async function runBackup(force) {
+  try { lastBackup = await rpc('inv_backup', { p_force: !!force }, 20000); if (force) toast('Backed up', 'ok'); }
+  catch (e) { if (force) toast('Backup failed: ' + e.message, 'err'); }
+  const bl = $('#backupLine'); if (bl) bl.textContent = backupText();
+}
+async function saveFile(blob, fname) {
+  const file = typeof File === 'function' ? new File([blob], fname, { type: blob.type }) : null;
+  if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    await navigator.share({ files: [file], title: fname }).catch(e => { if (e.name !== 'AbortError') throw e; });
+  } else {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+}
+async function downloadBackup(btn) {
+  const o = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing…';
+  try {
+    const d = await rpc('inv_backup_download', {}, 30000);
+    await saveFile(new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' }), 'TUC Inventory backup ' + new Date().toISOString().slice(0, 10) + '.json');
+  } catch (e) { toast(e.message, 'err'); }
+  btn.disabled = false; btn.textContent = o;
+}
+
+// ===== UNDO LAST COUNT (hc pattern: header button + toast) =====
+let lastCount = null;
+function offerUndo(label, key) {
+  lastCount = { key, label };
+  $('#undoBtn').style.display = '';
+  const t = $('#toast'); clearTimeout(toastT);
+  t.innerHTML = '<span>' + esc(label) + '</span><button class="tbtn" id="toastUndo">Undo</button>';
+  t.className = 'toast show ok act';
+  $('#toastUndo').onclick = undoLastCount;
+  toastT = setTimeout(() => { t.className = 'toast'; }, 6000);
+}
+async function undoLastCount() {
+  if (!lastCount) return;
+  const lc = lastCount; lastCount = null; $('#undoBtn').style.display = 'none';
+  $('#toast').className = 'toast';
+  try { await write('inv_undo_count', { p_count_key: lc.key }); toast('Undone — back to how it was', 'ok'); closeSheet(); refreshCurrent(); }
+  catch (e) { toast(e.message, 'err'); }
+}
+$('#undoBtn').onclick = undoLastCount;
 
 // ===== HOME =====
 function tileClass(l) {
@@ -322,23 +416,32 @@ function renderHome() {
       <div class="stat" onclick="location.hash='#/review'"><div class="v" style="color:${H.open_flags ? 'var(--amber)' : 'inherit'}">${num(H.open_flags)}</div><div class="l">To review</div></div>
     </div>
     ${t.broken_seals ? `<div class="banner red" style="margin-top:10px">${t.broken_seals} broken seal${t.broken_seals > 1 ? 's' : ''} need verifying</div>` : ''}
-    <div class="sectiontitle">Shop</div>
-    <div class="grid">${shopKids.map(locTile).join('')}</div>
-    <div class="sectiontitle">Elsewhere</div>
-    <div class="grid">${others.map(locTile).join('')}</div>
-    <div class="sectiontitle">By category</div>
-    <div class="grid">${(H.by_category || []).filter(c => c.lines).map(c => {
+    ${secHead('shop', 'Shop')}
+    <div class="grid" data-body="shop">${shopKids.map(locTile).join('')}</div>
+    ${secHead('else', 'Elsewhere')}
+    <div class="grid" data-body="else">${others.map(locTile).join('')}</div>
+    ${secHead('cat', 'By category')}
+    <div class="grid" data-body="cat">${(H.by_category || []).filter(c => c.lines).map(c => {
       const p = Math.round(100 * c.counted / c.lines);
       return `<button class="tile ${c.counted >= c.lines ? 'st-done' : c.counted ? 'st-part' : 'st-none'}" onclick="location.hash='#/cat/${esc(c.code)}'"><div class="n">${esc(c.name)}</div>
       <div class="s">${c.counted}/${c.lines} counted · ${money(c.recorded_value)}</div><div class="mini"><div style="width:${p}%"></div></div></button>`; }).join('')}</div>
-    <button class="exportbtn" id="exportBtn">Export for accountant (Excel)</button>
-    <div style="display:flex;gap:8px;margin:12px 0 6px;flex-wrap:wrap">
-      <button class="copyai" id="copyAI">Copy to AI</button>
-      <button class="copyai" onclick="signOut()">Sign out</button>
+    ${secHead('files', 'Exports & backups')}
+    <div data-body="files">
+      <button class="exportbtn" id="exportBtn" style="margin-top:0">Export for accountant (Excel)</button>
+      <div style="display:flex;gap:8px;margin:12px 0 6px;flex-wrap:wrap">
+        <button class="copyai" id="copyAI">Copy to AI</button>
+        <button class="copyai" id="jsonBtn">Download full backup (JSON)</button>
+        <button class="copyai" id="backupNow">Back up now</button>
+        <button class="copyai" onclick="signOut()">Sign out</button>
+      </div>
+      <div class="backupline" id="backupLine">${esc(backupText())}</div>
     </div>
-    <div class="faint" style="font-size:11px">${VERSION}</div>`;
+    <div class="faint" style="font-size:11px;margin-top:10px">${VERSION}</div>`;
   $('#copyAI').onclick = e => copyText(aiSnapshot(), e.currentTarget);
   $('#exportBtn').onclick = e => exportXlsx(e.currentTarget);
+  $('#jsonBtn').onclick = e => downloadBackup(e.currentTarget);
+  $('#backupNow').onclick = () => runBackup(true);
+  bindSections();
 }
 
 // ===== LOCATION / CATEGORY VIEW =====
@@ -353,7 +456,7 @@ async function loadView(kind, code) {
   }
 }
 async function renderView(kind, code, focus) {
-  $('#view').innerHTML = '<div class="empty">Loading…</div>';
+  if (S.lastDrawn !== kind + ':' + code) $('#view').innerHTML = '<div class="empty">Loading…</div>';
   try { await loadView(kind, code); } catch (e) { $('#view').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
   drawView();
   if (focus) { const s = S.view.stock.find(x => x.stock_id === focus); if (s) openCount(s); }
@@ -379,6 +482,8 @@ function stockQtyLine(s) {
 const TAPE = { red: '#e05252', blue: '#4e9eff', green: '#52c97f', yellow: '#f5d723', orange: '#f5a623' };
 function drawView() {
   const V = S.view, all = V.stock;
+  const viewKey = V.kind + ':' + V.code, keepY = S.lastDrawn === viewKey ? window.scrollY : 0;
+  S.lastDrawn = viewKey;
   const todo = all.filter(s => !s.counted), done = all.filter(s => s.counted);
   const shown = S.filter === 'todo' ? todo : S.filter === 'done' ? done : all;
   const kids = (V.children || []).map(c => locById(c.id) || Object.assign({ lines: 0, counted: 0 }, c));
@@ -404,6 +509,7 @@ function drawView() {
   document.querySelectorAll('.fbtn').forEach(b => b.onclick = () => { S.filter = b.dataset.f; drawView(); });
   document.querySelectorAll('.item').forEach(b => b.onclick = () => openCount(all[+b.dataset.i]));
   if (!isCat) $('#addHere').onclick = () => openAddItem({ name: V.title, loc_code: V.codeLabel });
+  if (keepY) window.scrollTo(0, keepY);
 }
 
 // ===== SHEET =====
@@ -484,8 +590,9 @@ async function saveCount(result) {
   }
   const btn = $('#saveBtn'); btn.disabled = true;
   try {
-    const r = await write('inv_count', { p_stock_id: s.stock_id, p_qty: qty, p_result: result, p_seal_colour: result === 'zero' ? null : C.seal });
-    if (!r.queued) toast((result === 'seal_verified' ? 'Seal verified' : 'Saved') + (r.recount ? ' (recount)' : ''), 'ok');
+    const key = uid();
+    const r = await write('inv_count', { p_key: key, p_stock_id: s.stock_id, p_qty: qty, p_result: result, p_seal_colour: result === 'zero' ? null : C.seal });
+    if (!r.queued) offerUndo((result === 'seal_verified' ? 'Seal verified' : 'Saved ' + num(r.qty) + ' ' + s.base_unit) + (r.recount ? ' (recount)' : '') + ' · ' + shortName(s.name).slice(0, 28), key);
     Object.assign(s, { counted: true, qty: result === 'seal_verified' ? s.qty : (result === 'zero' ? 0 : qty), qty_basis: result === 'estimated' ? 'estimated' : 'verified' });
     nextUncounted(s);
     S.home = await rpc('inv_home').catch(() => S.home);
@@ -686,10 +793,23 @@ function openAddItem(loc) {
   bindKeypad('akp', () => val, v => { val = v; $('#adisp').innerHTML = v ? esc(v) : '<span class="faint">qty</span>'; });
   $('#aSave').onclick = async () => {
     const name = $('#aN').value.trim(); if (!name) return toast('Name it first', 'err');
+    const near = await findSimilar(name);
+    if (near && !confirm('This looks close to an existing item:\n\n  "' + near.name + '" (' + near.item_code + ')\n\nTwo records for the same product split its count.\n\nOK = add as a new item anyway\nCancel = go back (search for it and count that one)')) return;
     try { const r = await write('inv_add_item', { p_name: name, p_category: $('#aC').value, p_location: loc.loc_code, p_qty: val === '' ? null : parseFloat(val), p_base_unit: $('#aU').value });
       toast('Added ' + (r.item_code || ''), 'ok'); closeSheet(); refreshCurrent(); }
     catch (e) { toast(e.message, 'err'); }
   };
+}
+
+// Similar-name check: compare word sets of the new name against search hits
+const words = t => new Set(String(t).toLowerCase().replace(/[^a-z0-9/.#]+/g, ' ').split(' ').filter(w => w && !['-', 'the', 'and', 'of'].includes(w)));
+async function findSimilar(name) {
+  const w = [...words(name)].filter(x => x.length > 1).slice(0, 2).join(' ');
+  if (!w) return null;
+  let hits; try { hits = await rpc('inv_search', { p_q: w, p_limit: 30 }, 8000); } catch { return null; }
+  const a = words(name); let best = null, bestS = 0;
+  hits.forEach(h => { const b = words(h.name); const inter = [...a].filter(x => b.has(x)).length; const s = inter / Math.max(1, Math.min(a.size, b.size)); if (s > bestS) { bestS = s; best = h; } });
+  return bestS >= 0.75 ? best : null;
 }
 
 // ===== SEARCH =====
@@ -851,13 +971,7 @@ async function exportXlsx(btn) {
     const fname = 'TUC Inventory ' + fy.slice(0, 4) + ' Year-end ' + today + '.xlsx';
     const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
     const blob = new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    const file = typeof File === 'function' ? new File([blob], fname, { type: blob.type }) : null;
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: fname }).catch(e => { if (e.name !== 'AbortError') throw e; });
-    } else {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    }
+    await saveFile(blob, fname);
     toast('Workbook ready — ' + counted.length + ' counted lines', 'ok');
   } catch (e) { toast(e.message, 'err'); }
   btn.disabled = false; btn.textContent = orig;
@@ -919,7 +1033,7 @@ setTimeout(() => checkForUpdate(true), 3000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForUpdate(false); });
 
 sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') showLogin(); });
-boot();
+boot().catch(e => { $('#app').style.display = 'block'; $('#view').innerHTML = '<div class="card" style="margin-top:20px"><div class="h" style="font-size:24px;color:var(--amber)">TUC Inventory — Load Error</div><p class="muted">' + esc(e.message) + '</p><button class="btn primary" onclick="location.reload()">Reload</button></div>'; });
 </script>
 </body>
 </html>
