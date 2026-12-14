@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TUC Inventory">
 <meta name="theme-color" content="#0f0f0f">
-<title>TUC Inventory v1.2</title>
+<title>TUC Inventory v1.3</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,7 +31,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amber)}
 .mono{font-family:'DM Mono',monospace}
 .muted{color:var(--muted)}.faint{color:var(--faint)}
 .wrap{max-width:900px;margin:0 auto;padding:12px 14px}
-header.top{display:flex;align-items:center;gap:10px;padding:calc(12px + var(--safe-t)) 14px 10px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(15,15,15,.96);backdrop-filter:blur(8px);z-index:20}
+header.top{display:flex;align-items:center;gap:10px;padding:max(8px, calc(var(--safe-t) - 6px)) 14px 8px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(15,15,15,.96);backdrop-filter:blur(8px);z-index:20}
 header.top .title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.06em;color:var(--amber);flex:1;line-height:1}
 header.top .title small{display:block;font-family:'DM Sans';font-size:11px;letter-spacing:0;color:var(--muted)}
 .iconbtn{background:var(--surface);border:1px solid var(--border);border-radius:10px;height:38px;min-width:38px;padding:0 10px;font-size:14px}
@@ -173,7 +173,8 @@ nav.bottom button.on{color:var(--amber)}
 // ===== config (publishable key only — data is protected by member-only database functions) =====
 const SB_URL = 'https://uvzgmtcuvalhforgldqd.supabase.co';
 const SB_KEY = 'sb_publishable_zjsQdGCXsyz7KxfASbDPMQ_itWixah0';
-const VERSION = 'v1.2 · 2026-12-13';
+const APP_VER = '1.3';
+const VERSION = 'v' + APP_VER + ' · 2026-12-13';
 const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'tuc-inv-auth' } });
 
 // ===== helpers =====
@@ -267,7 +268,7 @@ function parseView(h) {
 async function route() {
   closeSheet();
   const h = location.hash || '#/';
-  const sess = S.home?.session; $('#sessLabel').textContent = sess ? sess.name + ' · count open' : 'No open count';
+  const sess = S.home?.session; $('#sessLabel').textContent = (sess ? sess.name + ' · count open' : 'No open count') + ' · v' + APP_VER;
   const v = parseView(h);
   $('#backBtn').style.display = v ? 'block' : 'none';
   window.scrollTo(0, 0);
@@ -875,6 +876,47 @@ function copyText(text, btn) {
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done).catch(fallback);
   else fallback();
 }
+
+// ===== UPDATE CHECK (same pattern as ti-7742) =====
+// The home-screen app keeps its own saved copy, so on open and on returning to it, read the live
+// <title> version (skipping every cache) and offer a one-tap reload when it's newer. Never auto-reloads.
+const UPDATE_CHECK_MIN_MS = 10 * 60 * 1000;
+let lastUpdateCheck = 0;
+function verIsNewer(a, b) {
+  const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const x = pa[i] || 0, y = pb[i] || 0; if (x !== y) return x > y; }
+  return false;
+}
+async function checkForUpdate(force) {
+  try {
+    if (location.hostname !== 'yoshi3k.github.io') return;
+    if (document.getElementById('update-bar')) return;
+    const now = Date.now();
+    if (!force && now - lastUpdateCheck < UPDATE_CHECK_MIN_MS) return;
+    lastUpdateCheck = now;
+    const r = await fetch(location.pathname + '?check=' + now, { cache: 'no-store', headers: { 'Range': 'bytes=0-4095' } });
+    if (!r.ok && r.status !== 206) return;
+    const head = await r.text();
+    const m = head.match(/<title>[^<]*?v(\d+(?:\.\d+)+)\s*<\/title>/i);
+    if (m && verIsNewer(m[1], APP_VER)) showUpdateBar(m[1]);
+  } catch (e) { }
+}
+function showUpdateBar(live) {
+  if (document.getElementById('update-bar')) return;
+  const bar = document.createElement('div');
+  bar.id = 'update-bar';
+  bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;display:flex;align-items:center;gap:10px;'
+    + 'padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--amber);color:#0f0f0f;'
+    + "font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,0.5);cursor:pointer;";
+  bar.innerHTML = '<span style="flex:1;">v' + esc(live) + ' is out — tap to update</span><span id="update-bar-x" style="padding:2px 8px;font-size:16px;line-height:1;">&#x2715;</span>';
+  bar.onclick = ev => {
+    if (ev.target && ev.target.id === 'update-bar-x') { bar.remove(); return; }
+    location.replace(location.pathname + '?v=' + encodeURIComponent(live) + location.hash);
+  };
+  document.body.appendChild(bar);
+}
+setTimeout(() => checkForUpdate(true), 3000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForUpdate(false); });
 
 sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') showLogin(); });
 boot();
