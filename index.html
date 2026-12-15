@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TUC Inventory">
 <meta name="theme-color" content="#0f0f0f">
-<title>TUC Inventory v1.8</title>
+<title>TUC Inventory v1.9</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="manifest" href="data:application/json;charset=utf-8,%7B%22name%22%3A%22TUC%20Inventory%22%2C%22short_name%22%3A%22Inventory%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f0f0f%22%2C%22theme_color%22%3A%22%230f0f0f%22%2C%22start_url%22%3A%22.%22%7D">
@@ -78,7 +78,7 @@ header.top .iconbtn{flex-shrink:0}
 .item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px;text-align:left;display:flex;flex-direction:column;gap:5px;min-height:104px;position:relative}
 .item .nm{font-weight:600;font-size:14px;line-height:1.25}
 .item .cd{font-size:11px;color:var(--faint)}
-.item .q{font-family:'DM Mono';font-size:13px;margin-top:auto}
+.item .q{font-size:13px;margin-top:auto;font-variant-numeric:tabular-nums}
 .item.done{background:#121a14;border-color:#22392a}
 .rowlist{display:flex;flex-direction:column;gap:8px}
 .item.rowitem{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-height:0;padding:12px}
@@ -86,6 +86,18 @@ header.top .iconbtn{flex-shrink:0}
 .rowitem .r{flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right}
 .rowitem .q{margin-top:0}
 .locl{color:var(--text);font-weight:600;font-size:13px}
+.item.rowitem2{display:flex;flex-direction:column;gap:6px;min-height:0;padding:12px 13px}
+.rowitem2 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.rowitem2 .nm{font-size:15px}
+.nums{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;margin-top:4px;padding-top:8px;border-top:1px solid var(--border)}
+.nums div{display:flex;flex-direction:column;gap:1px}
+.nums .lab{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+.nums b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.nums small{font-size:10.5px;color:var(--faint)}
+.nums .val b{color:var(--amber)}
+.viewtotal{font-size:13px;color:var(--muted);margin:4px 0 0}
+.viewtotal b{color:var(--amber);font-weight:700}
+.fbtn.sort{margin-left:auto}
 .fixwrap{background:var(--surface2);border:1px solid var(--border2);border-radius:12px;margin-top:6px;overflow:hidden}
 .fixwrap .flag{border:none;margin:0;background:none}
 .fixwrap .flag .t b{color:var(--amber)}
@@ -205,7 +217,7 @@ nav.bottom button.on{color:var(--amber)}
 // ===== config (publishable key only — data is protected by member-only database functions) =====
 const SB_URL = 'https://uvzgmtcuvalhforgldqd.supabase.co';
 const SB_KEY = 'sb_publishable_zjsQdGCXsyz7KxfASbDPMQ_itWixah0';
-const APP_VER = '1.8';
+const APP_VER = '1.9';
 const VERSION = 'v' + APP_VER + ' · 2026-12-13';
 const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'tuc-inv-auth' } });
 
@@ -216,6 +228,7 @@ const money = n => n == null ? '—' : '$' + Number(n).toLocaleString('en-CA', {
 const cost = n => n == null ? '—' : '$' + (Number(n) < 0.1 ? Number(n).toFixed(4) : Number(n) < 1 ? Number(n).toFixed(3) : Number(n).toFixed(2));
 const num = n => n == null ? '—' : (Math.round(Number(n) * 100) / 100).toLocaleString('en-CA');
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'k' + Date.now() + Math.random().toString(16).slice(2));
+const money2 = n => n == null ? '—' : '$' + Number(n).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtDate = d => d ? String(d).slice(0, 10) : '';
 let toastT;
 function toast(msg, kind = '') { const t = $('#toast'); t.textContent = msg; t.className = 'toast show ' + kind; clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast', 2600); }
@@ -482,6 +495,20 @@ async function renderView(kind, code, focus) {
   drawView();
   if (focus) { const s = S.view.stock.find(x => x.stock_id === focus); if (s) openCount(s); }
 }
+// Quantity, unit price and line value; uncounted lines use the 2024 figure and say so
+function lineNums(s) {
+  const known = s.counted || s.qty != null;
+  const q = known ? s.qty : s.historical_qty;
+  const v = q == null || s.unit_cost == null ? null : q * s.unit_cost;
+  return { q, v, from2024: !known && s.historical_qty != null };
+}
+function numsBlock(s) {
+  const n = lineNums(s), u = esc(s.base_unit);
+  return `<div class="nums">
+    <div><span class="lab">Qty</span><b>${n.q == null ? '—' : num(n.q) + ' ' + u}</b><small>${n.from2024 ? '2024, unverified' : (s.counted ? 'counted' : (s.qty != null ? 'on record' : 'unknown'))}</small></div>
+    <div><span class="lab">Each</span><b>${s.unit_cost == null ? '<span style="color:var(--amber)">no price</span>' : cost(s.unit_cost)}</b></div>
+    <div class="val"><span class="lab">Value</span><b>${n.v == null ? '—' : money2(n.v)}</b></div></div>`;
+}
 function stockStatus(s) {
   if (s.verify_state === 'seal_broken') return '<span class="chip red">Seal broken</span>';
   if (s.counted) {
@@ -511,7 +538,9 @@ function drawView() {
   if (!isCatV || !places[S.place]) S.place = 'all';
   const all = allLines, inPlace = s => S.place === 'all' || s.place === S.place;
   const todo = all.filter(s => !s.counted && inPlace(s)), done = all.filter(s => s.counted && inPlace(s));
-  const shown = S.filter === 'todo' ? todo : S.filter === 'done' ? done : all.filter(inPlace);
+  let shown = S.filter === 'todo' ? todo : S.filter === 'done' ? done : all.filter(inPlace);
+  if (S.sort === 'value') shown = shown.slice().sort((a, b) => (lineNums(b).v || 0) - (lineNums(a).v || 0));
+  const totVal = shown.reduce((t, s) => t + (lineNums(s).v || 0), 0), any2024 = shown.some(s => lineNums(s).from2024);
   const kids = (V.children || []).map(c => locById(c.id) || Object.assign({ lines: 0, counted: 0 }, c));
   const isCat = V.kind === 'cat';
   $('#view').innerHTML = `
@@ -526,21 +555,26 @@ function drawView() {
     ${isCat && Object.keys(places).length > 1 ? `<div class="filters places">
       <button class="fbtn ${S.place === 'all' ? 'on' : ''}" data-p="all">All places</button>
       ${Object.keys(places).sort().map(p => `<button class="fbtn ${S.place === p ? 'on' : ''}" data-p="${esc(p)}">${esc(p)} (${places[p]})</button>`).join('')}</div>` : ''}
-    ${isCat ? `<div class="rowlist">${shown.map(s => `<button class="item rowitem ${s.counted ? 'done' : ''} ${s.verify_state === 'seal_broken' ? 'broken' : ''}" data-i="${all.indexOf(s)}">
-        <div class="l"><div class="nm">${esc(s.name)}${s.container ? ' <span class="muted">· ' + esc(s.container) + '</span>' : ''}</div>
-          <div class="cd"><span class="locl">${esc(s.loc_name)}</span> · ${esc(s.item_code)}${s.unit_cost == null ? ' · <span style="color:var(--amber)">no price</span>' : ''}</div></div>
-        <div class="r">${stockStatus(s)}<div class="q">${stockQtyLine(s)}</div></div></button>`).join('')}</div>` : ''}
+    ${shown.length ? `<div class="viewtotal" style="display:flex;align-items:center;gap:10px;margin:2px 0 10px">
+      <div style="flex:1">${shown.length} line${shown.length > 1 ? 's' : ''} · <b>${money2(totVal)}</b>${any2024 ? '<br><span class="faint" style="font-size:11.5px">uncounted lines valued at 2024 qty</span>' : ''}</div>
+      <button class="fbtn ${S.sort === 'value' ? 'on' : ''}" id="sortBtn">${S.sort === 'value' ? 'Highest value first' : 'Sort by value'}</button></div>` : ''}
+    ${isCat ? `<div class="rowlist">${shown.map(s => `<button class="item rowitem2 ${s.counted ? 'done' : ''} ${s.verify_state === 'seal_broken' ? 'broken' : ''}" data-i="${all.indexOf(s)}">
+        <div class="top"><div class="nm">${esc(s.name)}${s.container ? ' <span class="muted">· ' + esc(s.container) + '</span>' : ''}</div>${stockStatus(s)}</div>
+        <div class="cd"><span class="locl">${esc(s.loc_name)}</span> · ${esc(s.item_code)}</div>
+        ${numsBlock(s)}</button>`).join('')}</div>` : ''}
     <div class="grid" ${isCat ? 'style="display:none"' : ''}>
       ${isCat ? '' : shown.map(s => `<button class="item ${s.counted ? 'done' : ''} ${s.verify_state === 'seal_broken' ? 'broken' : ''}" data-i="${all.indexOf(s)}">
         ${s.seal_colour && s.verify_state !== 'out_of_stock' ? `<span class="tape" style="background:${TAPE[s.seal_colour] || s.seal_colour}"></span>` : ''}
         <div class="nm">${esc(shortName(s.name))}${s.container ? ' <span class="muted">· ' + esc(s.container) + '</span>' : ''}</div>
         <div class="cd">${isCat ? esc(s.loc_name) + ' · ' : ''}${esc(s.item_code)}${s.unit_cost == null ? ' · <span style="color:var(--amber)">no price</span>' : ''}${s.needs_details ? ' · details needed' : ''}</div>
-        <div>${stockStatus(s)}</div><div class="q">${stockQtyLine(s)}</div></button>`).join('')}
+        <div>${stockStatus(s)}</div><div class="q">${stockQtyLine(s)}</div>
+        <div class="cd" style="font-variant-numeric:tabular-nums">${s.unit_cost == null ? '' : cost(s.unit_cost) + ' each' + (lineNums(s).v == null ? '' : ' · <b style="color:var(--amber)">' + money2(lineNums(s).v) + '</b>')}</div></button>`).join('')}
       ${isCat ? '' : '<button class="tile" style="border-left-color:var(--blue);justify-content:center;align-items:center;color:var(--blue)" id="addHere">＋ Add an item that\'s not listed</button>'}
     </div>
     ${!shown.length && all.length ? '<div class="empty">' + (S.filter === 'todo' ? 'Everything here is counted ✓' : 'Nothing here yet') + '</div>' : ''}`;
   document.querySelectorAll('.fbtn[data-f]').forEach(b => b.onclick = () => { S.filter = b.dataset.f; drawView(); });
   document.querySelectorAll('.fbtn[data-p]').forEach(b => b.onclick = () => { S.place = b.dataset.p; drawView(); });
+  if ($('#sortBtn')) $('#sortBtn').onclick = () => { S.sort = S.sort === 'value' ? 'name' : 'value'; drawView(); };
   document.querySelectorAll('.item').forEach(b => b.onclick = () => openCount(all[+b.dataset.i]));
   if (!isCat) $('#addHere').onclick = () => openAddItem({ name: V.title, loc_code: V.codeLabel });
   if (keepY) window.scrollTo(0, keepY);
@@ -725,7 +759,6 @@ async function openItem(itemId, openKind) {
   });
   document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const s = d.stock[+b.dataset.s]; openCount(s); });
 }
-const money2 = n => n == null ? '—' : '$' + Number(n).toFixed(2);
 async function afterItemChange(itemId) {
   S.home = await rpc('inv_home').catch(() => S.home);
   const v = parseView(location.hash || '');
